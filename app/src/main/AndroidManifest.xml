@@ -5,6 +5,8 @@
     <!-- Microphone, for recording narrations. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- phone vibration as a backup for the toy's rumble motors (no pop-up; Android grants it automatically) -->
+    <uses-permission android:name="android.permission.VIBRATE" />
 
     <!-- There is deliberately NO INTERNET permission: Android itself will not let this app go online. -->
 

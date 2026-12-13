@@ -270,6 +270,29 @@ label.chk{display:flex!important;gap:10px;align-items:center;color:var(--text)!i
 label.chk input{width:22px;height:22px}
 #engineBadge{position:relative;z-index:3;margin:4px auto 0;width:max-content;max-width:92%;padding:5px 12px;border-radius:999px;background:rgba(255,184,77,.15);border:1px solid rgba(255,184,77,.5);color:#ffd28a;font-size:13px;font-weight:800;font-family:system-ui,sans-serif}
 .arr-jumps{display:flex;gap:8px}
+#engineBadge[hidden]{display:none!important}
+#engineBadge{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
+#engineBadge .eb-connect{background:none;border:0;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0}
+#engineBadge .eb-dot{width:9px;height:9px;border-radius:50%;background:#3ff6ff;box-shadow:0 0 8px #3ff6ff}
+#engineBadge .eb-dot.wait{background:#ffb84d;box-shadow:0 0 8px #ffb84d;animation:spulseb 1.2s ease-in-out infinite}
+@keyframes spulseb{50%{opacity:.25}}
+#engineBadge .eb-chg{display:inline-block;width:70px;height:9px;border-radius:5px;background:rgba(255,255,255,.15);overflow:hidden;vertical-align:middle}
+#engineBadge .eb-chg i{display:block;height:100%;background:linear-gradient(90deg,#ffb84d,#3ff6ff);transition:width .2s}
+#engineBadge .eb-ready{background:#1f9d4a;color:#fff;border-radius:6px;padding:1px 7px;letter-spacing:1px;animation:spulseb 1s ease-in-out infinite}
+#engineBadge .eb-bad{color:#ff8a8a}
+#engineBadge .eb-lights{background:none;border:0;font-size:16px;cursor:pointer;padding:0 2px}
+#engTest{position:fixed;right:10px;bottom:10px;z-index:60;width:min(440px,calc(100% - 20px));max-height:56vh;overflow:auto;background:rgba(10,14,28,.97);color:#e8f0ff;border:1px solid #3ff6ff;border-radius:14px;padding:10px 12px;font:13px system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.6);display:none}
+#engTest.on{display:block}
+#engTest .et-head{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+#engTest .et-head button{background:none;border:0;color:#fff;font-size:18px;cursor:pointer}
+#engTest .et-note{opacity:.75;margin:2px 0 6px}
+#engTest .et-h{font-weight:800;margin:8px 0 4px;color:#3ff6ff}
+#engTest .et-row{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:5px}
+#engTest button:not(#etClose){background:#1d2a4a;color:#fff;border:1px solid #3a5080;border-radius:7px;padding:6px 8px;font:12px ui-monospace,monospace;cursor:pointer}
+#engTest .et-go{background:#1f6d3a!important;font-family:system-ui,sans-serif!important;font-weight:800}
+#engTest input{background:#050810;color:#fff;border:1px solid #3a5080;border-radius:7px;padding:6px 8px;font:12px ui-monospace,monospace;min-width:0;flex:1}
+#etYear{flex:0 0 64px!important}
+#etLog{background:#050810;border-radius:8px;padding:6px 8px;margin:0;max-height:22vh;overflow:auto;font:11px/1.45 ui-monospace,monospace;white-space:pre-wrap}
 @media (max-width:560px){ .controls .engage{flex:1 1 100%} .controls .ghost{flex:1 1 0} .tick.y2100{display:none} }
 #engineBadge.ok{background:rgba(63,246,255,.12);border-color:rgba(63,246,255,.5);color:#bdf9ff}
 /* ===== era scenes (filler for empty years) ===== */
@@ -634,6 +657,25 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
 </div>
 <div id="lightbox"><button aria-label="Close">✕</button></div>
 <input type="file" id="factFile" accept="image/*" hidden>
+<div id="engTest" role="dialog" aria-label="Temporal Engine test panel">
+  <div class="et-head"><b>🧪 Engine test panel</b><button id="etClose" aria-label="Close">✕</button></div>
+  <div class="et-note">Fakes messages from the toy so you can check everything without it. Turn the volume up.</div>
+  <div class="et-h">From the toy</div>
+  <div class="et-row">
+    <button data-fake="YEAR:1999">YEAR:1999</button><button data-fake="YEAR:3000">YEAR:3000</button><button data-fake="YEAR:0999">YEAR:0999</button>
+    <button data-fake="CHARGE:50">CHARGE:50</button><button data-fake="CHARGE:100">CHARGE:100</button><button data-fake="CHARGE:0">CHARGE:0</button>
+    <button data-fake="READY:1">READY:1</button><button data-fake="READY:0">READY:0</button>
+    <button data-fake="LAUNCH:1999">LAUNCH:1999</button><button data-fake="LAUNCH:3000">LAUNCH:3000</button>
+    <button data-fake="FIZZLE">FIZZLE</button><button data-fake="ABORT">ABORT</button><button data-fake="VENT">VENT</button>
+    <button data-fake="MODE:0">MODE:0</button><button data-fake="MODE:1">MODE:1</button><button data-fake="MODE:2">MODE:2</button></div>
+  <div class="et-row"><input id="etYear" inputmode="numeric" maxlength="4" value="1999" aria-label="Year for the full launch"><button id="etFull" class="et-go">▶ Full launch: dial, crank, ready, switch</button></div>
+  <form id="etCustom" class="et-row"><input id="etLine" placeholder="Type any message, e.g. YEAR:1985" aria-label="Message"><button>Send as toy</button></form>
+  <div class="et-h">To the toy</div>
+  <div class="et-row"><button data-send="STATUS">STATUS</button><button data-send="TRAVEL">TRAVEL</button><button data-send="ARRIVED">ARRIVED</button>
+    <button data-send="LIGHTS:rainbow">LIGHTS:rainbow</button><button data-send="LIGHTS:flash">LIGHTS:flash</button><button data-send="LIGHTS:off">LIGHTS:off</button><button data-send="LIGHTS:auto">LIGHTS:auto</button></div>
+  <div class="et-h">Message log (newest first)</div>
+  <pre id="etLog"></pre>
+</div>
 <div id="toast"></div>
 
 <script>
@@ -956,7 +998,7 @@ const IS_APP = !!(window.TMApp && TMApp.isApp && TMApp.isApp());   // true insid
 if(IS_APP){ document.body.classList.add("is-app"); const o=document.querySelector('#sStyle option[value="device"]'); if(o) o.remove(); }
 const NOW = new Date();
 const THIS_YEAR = NOW.getFullYear();
-const MIN_YEAR = 1950;
+const MIN_YEAR = 1900;
 const MAX_YEAR = 3000;
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
 const COLORS = ["var(--red)","var(--yellow)","var(--blue)","var(--green)","var(--orange)"];
@@ -1024,7 +1066,21 @@ const HISTORY = {
 
 /* ---------- ERAS: filler for years with no family memories (drawn in code, no image files) ---------- */
 const ERAS = [
- {key:"50s",from:MIN_YEAR,to:1959,name:"the Fabulous Fifties",emoji:"📺",
+ {key:"early",from:MIN_YEAR,to:1929,name:"the Early Nineteen-Hundreds",emoji:"✈️",
+  blurb:"The first airplanes flew, and cars started taking over from horses.",
+  facts:[["🧸","The teddy bear","The teddy bear was invented in 1902 and named after President Theodore Roosevelt.",1902],
+         ["✈️","First flight","The Wright brothers made the first airplane flight in 1903.",1903],
+         ["🚗","The Model T","Henry Ford's Model T arrived in 1908 and put millions of families in cars.",1908],
+         ["📻","Radio","The first commercial radio station went on the air in 1920.",1920],
+         ["🛩️","Across the ocean","Charles Lindbergh flew alone across the Atlantic Ocean in 1927.",1927]]},
+ {key:"30s40s",from:1930,to:1949,name:"the Thirties and Forties",emoji:"🧱",
+  blurb:"Hard times and a world war, but also the very first LEGO toys.",
+  facts:[["🧱","LEGO begins","Ole Kirk Christiansen began making wooden toys in Denmark in 1932, and named his company LEGO in 1934.",1934],
+         ["🌉","Golden Gate Bridge","The Golden Gate Bridge opened in San Francisco in 1937.",1937],
+         ["🖥️","ENIAC","ENIAC, one of the first electronic computers, was shown to the world in 1946.",1946],
+         ["✈️","Faster than sound","Chuck Yeager flew faster than the speed of sound in 1947.",1947],
+         ["🧱","Plastic bricks","In 1949 LEGO made its first plastic building bricks.",1949]]},
+ {key:"50s",from:1950,to:1959,name:"the Fabulous Fifties",emoji:"📺",
   blurb:"Families gathered around brand new black and white TVs, and big cars had shiny tail fins.",
   facts:[["📺","TV comes home","By 1960, almost 9 out of 10 American homes had a television. The shows were black and white."],
          ["🎸","Rock and roll","Elvis Presley made rock and roll a sensation in 1956.",1956],
@@ -1123,7 +1179,7 @@ function rng(seed){ let a=seed>>>0; return ()=>{ a|=0; a=a+0x6D2B79F5|0; let t=M
 function eraScene(y){
   const e=eraOf(y), R=rng(y*7919+13), W=800, H=260, G=200; let s="";
   const pick=a=>a[Math.floor(R()*a.length)];
-  const SKY={ "50s":["#7ec8f0","#f7e3b0"], "60s":["#0a1030","#2b2f6b"], "70s":["#ff9a4d","#ffd27a"], "80s":["#12002b","#5a0f5e"],
+  const SKY={ "early":["#d9c9a0","#f4ead0"], "30s40s":["#8fb8d8","#ece2c6"], "50s":["#7ec8f0","#f7e3b0"], "60s":["#0a1030","#2b2f6b"], "70s":["#ff9a4d","#ffd27a"], "80s":["#12002b","#5a0f5e"],
     "90s":["#4fa3e0","#bfe6ff"], "00s":["#2e7fd0","#a8dcff"], "10s":["#1c2b5a","#e88b5a"], "20s":["#0b1a3a","#3a5fa0"],
     "near":["#0d1640","#4a6fc0"], "mid":["#7a2f1a","#e8955a"], "c22":["#2a6fb0","#bfe9ff"], "star":["#02020c","#14102e"], "far":["#090018","#3a0a5a"] }[e.key];
   const night=["60s","80s","star","far","20s","near"].includes(e.key);
@@ -1134,7 +1190,7 @@ function eraScene(y){
   // sky objects
   const sx=80+R()*640;
   if(e.key==="70s") for(let i=0;i<5;i++) s+=`<rect x="0" y="${120+i*14}" width="${W}" height="7" fill="${["#ff5e3a","#ff8a3a","#ffb03a","#ffd23a","#fff07a"][i]}" opacity=".35"/>`;
-  if(["50s","90s","00s","c22"].includes(e.key)) s+=`<circle cx="${sx}" cy="54" r="26" fill="#fff6c8"/><circle cx="${sx}" cy="54" r="40" fill="#fff6c8" opacity=".25"/>`;
+  if(["early","30s40s","50s","90s","00s","c22"].includes(e.key)) s+=`<circle cx="${sx}" cy="54" r="26" fill="#fff6c8"/><circle cx="${sx}" cy="54" r="40" fill="#fff6c8" opacity=".25"/>`;
   if(["60s","near","20s"].includes(e.key)) s+=`<circle cx="${sx}" cy="60" r="${e.key==="60s"?34:24}" fill="#e9e6d8"/><circle cx="${sx-10}" cy="52" r="6" fill="#cfcab4"/><circle cx="${sx+9}" cy="70" r="4" fill="#cfcab4"/>${e.key==="near"?`<path d="M${sx-8} 46 a8 8 0 0 1 16 0z" fill="#9ff" opacity=".9"/><circle class="anim-pulse" cx="${sx}" cy="40" r="2.5" fill="#f55"/>`:""}`;
   if(e.key==="mid") s+=`<circle cx="${sx}" cy="50" r="14" fill="#fff1c9" opacity=".8"/><circle cx="${(sx+300)%760+20}" cy="30" r="4" fill="#ccc"/>`;
   if(e.key==="star"||e.key==="far"){ const px=120+R()*560, pr=40+R()*30, hue=Math.floor(R()*360);
@@ -1146,13 +1202,13 @@ function eraScene(y){
   if(e.key==="90s") s+=hubble(sx<400?620:160,48);
   if(e.key==="00s"||e.key==="10s") s+=station(sx<400?620:170,46);
   // ground
-  const groundCol={ "50s":"#6fbf5a","60s":"#2a3a2a","70s":"#7a5a3a","80s":"#12002b","90s":"#5a8a4a","00s":"#4a7a4a","10s":"#2a3040","20s":"#1a2238","near":"#1a2238","mid":"#a8492a","c22":"#2a7ab0","star":"#1a1030","far":"#1a0830" }[e.key];
+  const groundCol={ "early":"#8aa060", "30s40s":"#6a8a50", "50s":"#6fbf5a","60s":"#2a3a2a","70s":"#7a5a3a","80s":"#12002b","90s":"#5a8a4a","00s":"#4a7a4a","10s":"#2a3040","20s":"#1a2238","near":"#1a2238","mid":"#a8492a","c22":"#2a7ab0","star":"#1a1030","far":"#1a0830" }[e.key];
   s+=`<rect y="${G}" width="${W}" height="${H-G}" fill="${groundCol}"/>`;
   if(e.key==="80s"){ for(let i=0;i<=16;i++) s+=`<line x1="${400+(i-8)*20}" y1="${G}" x2="${400+(i-8)*140}" y2="${H}" stroke="#ff3fb4" stroke-width="1.5" opacity=".7"/>`;
     for(let i=0;i<5;i++) s+=`<line x1="0" y1="${G+3+i*i*3}" x2="${W}" y2="${G+3+i*i*3}" stroke="#ff3fb4" stroke-width="1.5" opacity=".7"/>`; }
   if(e.key==="c22") for(let i=0;i<6;i++) s+=`<path d="M0 ${G+8+i*9} q50 -6 100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0 t100 0" fill="none" stroke="#bfe9ff" opacity=".35"/>`;
   // buildings
-  const lvl={ "50s":0,"60s":0,"70s":1,"80s":2,"90s":2,"00s":3,"10s":3,"20s":4,"near":5,"mid":0,"c22":6,"star":6,"far":7 }[e.key];
+  const lvl={ "early":0, "30s40s":1, "50s":0,"60s":0,"70s":1,"80s":2,"90s":2,"00s":3,"10s":3,"20s":4,"near":5,"mid":0,"c22":6,"star":6,"far":7 }[e.key];
   if(lvl===0 && e.key!=="mid"){ for(let x=10;x<W;x+=90+R()*40){ const c=pick(["#e8d0a0","#f0b8a0","#a0c8e8","#c0e0b0","#f4e2c0"]); s+=house(x,G,60+R()*20,c,e.key==="50s"&&R()<.6); } }
   else if(e.key==="mid"){ for(let i=0;i<5;i++){ const x=60+i*160+R()*40, w=60+R()*50; s+=`<path d="M${x-w/2} ${G} a${w/2} ${w/2} 0 0 1 ${w} 0z" fill="#bfe9ff" opacity=".55" stroke="#fff" stroke-opacity=".7"/><rect x="${x-8}" y="${G-14}" width="16" height="14" fill="#e8e0d0" opacity=".8"/><circle class="anim-pulse" style="animation-delay:-${(R()*2).toFixed(1)}s" cx="${x}" cy="${G-w/2+6}" r="3" fill="#ffe27a"/>`; }
     s+=`<g class="anim-drive"><g transform="translate(${100+R()*400} ${G-8})"><rect width="36" height="12" rx="3" fill="#ddd"/><circle cx="6" cy="14" r="5" fill="#444"/><circle cx="30" cy="14" r="5" fill="#444"/><line x1="26" y1="0" x2="30" y2="-14" stroke="#ddd" stroke-width="2"/><rect x="26" y="-20" width="10" height="6" fill="#ddd"/></g></g>`; }
@@ -1165,6 +1221,7 @@ function eraScene(y){
       x+=w+2+R()*14; } }
   if(e.key==="c22") s+=`<line x1="${sx}" y1="${G}" x2="${sx}" y2="0" stroke="#e8f4ff" stroke-width="3"/><g class="anim-lift"><rect x="${sx-7}" y="100" width="14" height="18" rx="3" fill="#fff"/><rect x="${sx-4}" y="104" width="8" height="5" fill="#5ad0ff"/></g>`;
   // hero vehicles
+  if(e.key==="early"||e.key==="30s40s") s+=biplane(120+R()*520,50+R()*50,pick(["#c8402a","#e0b030","#3a6ab0"]));
   if(e.key==="50s") s+=carOld(200+R()*350,G+30,pick(["#e04a5a","#4ab0d0","#f0a0c0"]));
   if(e.key==="60s") s+=rocket(560+R()*120,G-10,1.3,true);
   if(e.key==="70s"||e.key==="90s"||e.key==="00s") s+=car(140+R()*480,G+34,pick(["#d23a3a","#3a7ad2","#e8c03a","#3aa060"]));
@@ -1176,6 +1233,7 @@ function eraScene(y){
   if(e.key==="star"||e.key==="far"){ const fl=R()<.5; s+=`<g class="anim-fly" style="animation-duration:${(18+R()*10).toFixed(1)}s;animation-delay:-${(R()*20).toFixed(1)}s${fl?";animation-direction:reverse":""}">${ship(400,50+R()*60,fl)}</g>`; }
   return `<svg class="scene" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${s}</svg>`;
 }
+function biplane(x,y,c){ return `<g transform="translate(${x.toFixed(0)} ${y.toFixed(0)})"><rect x="-34" y="-14" width="68" height="5" rx="2" fill="${c}"/><rect x="-34" y="4" width="68" height="5" rx="2" fill="${c}"/><path d="M-8 -9 v13 M8 -9 v13" stroke="#5a3a1a" stroke-width="2"/><path d="M-42 0 q10 -6 52 -3 l10 3 l-10 3 q-42 3 -52 -3z" fill="#8a5a2a"/><path d="M-44 -8 l6 6 l-6 0z" fill="${c}"/><rect x="20" y="-9" width="2.5" height="18" rx="1" fill="#333" opacity=".7"/></g>`; }
 function house(x,g,w,c,ant){ const h=w*.6; return `<rect x="${x}" y="${g-h}" width="${w}" height="${h}" fill="${c}"/><path d="M${x-6} ${g-h} L${x+w/2} ${g-h-w*.42} L${x+w+6} ${g-h}z" fill="#9a4a3a"/><rect x="${x+w*.4}" y="${g-h*.55}" width="${w*.2}" height="${h*.55}" fill="#6a3a2a"/><rect x="${x+w*.1}" y="${g-h*.75}" width="${w*.2}" height="${w*.2}" fill="#bfe6ff"/><rect x="${x+w*.7}" y="${g-h*.75}" width="${w*.2}" height="${w*.2}" fill="#bfe6ff"/>${ant?`<path d="M${x+w*.7} ${g-h-w*.2} v-22 m-10 0 h20 m-16 -6 h12" stroke="#333" stroke-width="2" fill="none"/>`:""}`; }
 function carOld(x,y,c){ return `<g transform="translate(${x} ${y})"><path d="M0 0 h120 l10 -14 l-18 -4 l-16 -18 h-46 l-18 18 l-28 4z" fill="${c}"/><path d="M48 -34 h40 l12 14 h-62z" fill="#bfe6ff"/><path d="M118 -14 l18 -10 v10z" fill="${c}"/><circle cx="26" cy="2" r="10" fill="#222"/><circle cx="96" cy="2" r="10" fill="#222"/><circle cx="26" cy="2" r="4" fill="#ddd"/><circle cx="96" cy="2" r="4" fill="#ddd"/></g>`; }
 function car(x,y,c,gull){ return `<g transform="translate(${x} ${y})"><path d="M0 0 h130 v-14 l-24 -6 l-18 -16 h-44 l-24 18 l-20 4z" fill="${c}"/><path d="M50 -32 h34 l14 12 h-60z" fill="#22303f"/>${gull?`<path d="M40 -10 h60" stroke="#666"/><rect x="0" y="-8" width="130" height="3" fill="#ff3fb4" opacity=".6"/>`:""}<circle cx="28" cy="2" r="10" fill="#222"/><circle cx="104" cy="2" r="10" fill="#222"/></g>`; }
@@ -1339,9 +1397,10 @@ function segDigit(n){ const on=DIG[n]; return `<svg viewBox="0 0 50 90" aria-hid
 /* ---------- console ---------- */
 function yearsWithMemories(){ const m={}; for(const x of state.memories){ const y=+x.date.slice(0,4); m[y]=(m[y]||0)+1; } return m; }
 function renderTitle(){ const n=state.config.name; $("#title").textContent=n?`${possessive(n)} TIME MACHINE`:"TIME MACHINE"; document.title=n?`${n}'s Time Machine`:"Time Machine"; }
-const SPLIT=750;   // Eli's era gets 3/4 of the slider, the far future the last 1/4
-function yToPos(y){ return y<=THIS_YEAR ? (y-MIN_YEAR)/(THIS_YEAR-MIN_YEAR)*SPLIT : SPLIT+(y-THIS_YEAR)/(MAX_YEAR-THIS_YEAR)*(1000-SPLIT); }
-function posToY(p){ return Math.round(p<=SPLIT ? MIN_YEAR+p/SPLIT*(THIS_YEAR-MIN_YEAR) : THIS_YEAR+(p-SPLIT)/(1000-SPLIT)*(MAX_YEAR-THIS_YEAR)); }
+// the slider runs 0-1000: 1900-1950 gets the first tenth, 1950 to today most of it, the far future the last part
+const P50=100, PNOW=780, Y50=1950;
+function yToPos(y){ return y<=Y50 ? (y-MIN_YEAR)/(Y50-MIN_YEAR)*P50 : y<=THIS_YEAR ? P50+(y-Y50)/(THIS_YEAR-Y50)*(PNOW-P50) : PNOW+(y-THIS_YEAR)/(MAX_YEAR-THIS_YEAR)*(1000-PNOW); }
+function posToY(p){ return Math.round(p<=P50 ? MIN_YEAR+p/P50*(Y50-MIN_YEAR) : p<=PNOW ? Y50+(p-P50)/(PNOW-P50)*(THIS_YEAR-Y50) : THIS_YEAR+(p-PNOW)/(1000-PNOW)*(MAX_YEAR-THIS_YEAR)); }
 function renderConsole(){
   const lo=MIN_YEAR, hi=MAX_YEAR, by=birthYear();
   state.year=Math.min(hi,Math.max(lo,state.year));
@@ -1356,7 +1415,8 @@ function renderConsole(){
   $("#age").textContent=age;
   const has=yearsWithMemories();
   let html="";
-  for(let y=lo;y<=THIS_YEAR;y++){
+  html+=`<div class="tick" style="left:0%"><i></i>1900</div>`;
+  for(let y=Y50;y<=THIS_YEAR;y++){
     const decade=y%10===0, isBorn=y===by;
     if(!decade && !has[y] && !isBorn && y!==THIS_YEAR) continue;
     const label = decade ? `'${String(y).slice(2)}` : isBorn ? "★" : "";
@@ -1430,8 +1490,8 @@ const SPICE={ pirate:t=>"Arr! "+t.replace(/\byou\b/gi,"ye").replace(/\byour\b/gi
 let vOverride=null;
 function curStyle(){
   if(vOverride&&vOverride.style) return vOverride.style;
-  // the engine's brass voice lever: up = robot, middle = the chosen narrator, down = a secret surprise voice
-  if(typeof Engine!=="undefined" && Engine.state==="connected"){ if(Engine.lever===0) return "robot"; if(Engine.lever===2 && secretStyle) return secretStyle; }
+  // the toy's mode lever: centre = the chosen narrator, up = the steam (robot) voice, down = a secret surprise voice
+  if(typeof Engine!=="undefined" && Engine.linked()){ if(Engine.mode===1) return "robot"; if(Engine.mode===2 && secretStyle) return secretStyle; }
   return state.config.style||"robot"; }
 function voiceSettings(){ const c=vOverride||state.config; return { pitch: typeof c.pitch==="number"?c.pitch:1, rate: typeof c.rate==="number"?c.rate:1 }; }
 let voices=[];
@@ -1611,7 +1671,7 @@ function playSting(style){
 
 
 function stopAll(){ speakToken++; try{ speechSynthesis.cancel(); }catch(e){} if(currentAudio){ currentAudio.pause(); currentAudio=null; } if(currentFx) currentFx(); }
-async function runQueue(steps, onStep){ Music.duck(true); Engine.send("T:1"); try{ return await _runQueue(steps,onStep); } finally{ Music.duck(false); Engine.send("T:0"); } }
+async function runQueue(steps, onStep){ Music.duck(true); try{ return await _runQueue(steps,onStep); } finally{ Music.duck(false); } }
 async function _runQueue(steps, onStep){
   stopAll(); const my=++speakToken; let stung=false;
   for(let i=0;i<steps.length;i++){
@@ -1634,11 +1694,12 @@ $("#soundBtn").onclick=()=>{ state.sound=!state.sound; $("#soundBtn").textConten
 /* ---------- warp travel ---------- */
 let traveling=false;
 const pbar=$("#pbar"); pbar.innerHTML=Array.from({length:20},(_,i)=>`<i style="--c:${["var(--green)","var(--yellow)","var(--orange)","var(--red)"][Math.floor(i/5)]}"></i>`).join("");
-function travel(target){
+function travel(target, opts){
+  const fromEngine=!!(opts&&opts.fromEngine), linked=fromEngine||Engine.linked();
   Music.duck(true); setTimeout(()=>Music.duck(false),3200);
   if(traveling) return; traveling=true; stopAll(); warpAbort=false;
-  if(Engine.lever===2) secretStyle=SECRET_STYLES[Math.floor(Math.random()*SECRET_STYLES.length)];
-  Engine.send("W:1");
+  if(Engine.mode===2) secretStyle=SECRET_STYLES[Math.floor(Math.random()*SECRET_STYLES.length)];
+  engineTravelStart(target,fromEngine);
   const from=state.arrivedYear ?? THIS_YEAR;
   const W=$("#warp"), c=$("#warpc"), x=c.getContext("2d"), yEl=$("#warpYear"), cells=[...pbar.children];
   const dpr=devicePixelRatio; c.width=innerWidth*dpr; c.height=innerHeight*dpr;
@@ -1646,8 +1707,8 @@ function travel(target){
   const WP=WARP[themeKey]||WARP.brick, cols=WP.cols;
   const bricks=Array.from({length:110},()=>({x:(Math.random()-.5)*2,y:(Math.random()-.5)*2,z:Math.random()*4+.5,c:cols[Math.floor(Math.random()*cols.length)],r:Math.random()*6,rune:themeKey==="arcane"&&Math.random()<.4?RUNES[Math.floor(Math.random()*RUNES.length)]:null}));
   const streaks=Array.from({length:260},()=>({a:Math.random()*Math.PI*2,d:Math.random()*60,z:Math.random()*.6+.4,h:WP.hues[Math.random()<.5?0:1]}));
-  const DUR=2600, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  W.classList.add("on"); warpSound(DUR/1000);
+  const DUR=linked?3000:2600, reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  W.classList.add("on"); if(!linked) warpSound(DUR/1000);
   if(state.sound) speak(`Destination, ${target}. ${THEMES[themeKey].go}`);
   const t0=performance.now();
   function frame(now){
@@ -1667,7 +1728,7 @@ function travel(target){
     if(p<1) requestAnimationFrame(frame);
     else{
       const F=$("#flash"); F.style.transition="none"; F.style.opacity=1;
-      requestAnimationFrame(()=>{ W.classList.remove("on"); state.arrivedYear=target; renderArrival(); announceArrival(target); Engine.send("W:0");
+      requestAnimationFrame(()=>{ W.classList.remove("on"); state.arrivedYear=target; renderArrival(); if(!engineTravelEnd(target,fromEngine)) announceArrival(target);
         F.style.transition="opacity .9s"; F.style.opacity=0; traveling=false; });
     }
   }
@@ -1675,7 +1736,7 @@ function travel(target){
 }
 // ABORT pressed mid-jump: red flash, sputter, stay where we were
 function abortWarp(W,from){
-  stopAll(); sputter(1.4);
+  stopAll(); engineTravelCancel(); sputter(1.4);
   const F=$("#flash"); F.style.transition="none"; F.style.background="#d6202a"; F.style.opacity=.85;
   requestAnimationFrame(()=>{ W.classList.remove("on"); F.style.transition="opacity 1.2s"; F.style.opacity=0;
     setTimeout(()=>{ F.style.background=""; },1300); traveling=false; state.year=state.arrivedYear ?? from; renderConsole();
@@ -2143,8 +2204,11 @@ window.tmNative=msg=>{
   else if(msg.type==="restorePicked"){ restoreFile(appReader(msg.name,msg.size)); }
   else if(msg.type==="tts"){ const cb=ttsWait[msg.id]; if(cb){ delete ttsWait[msg.id]; cb(msg); } }
   else if(msg.type==="toast"){ toast(msg.message); }
-  else if(msg.type==="engine"){ engineLine(String(msg.line||"").trim()); }
-  else if(msg.type==="engineState"){ Engine.state=msg.state; updateEngineBadge(); if(msg.state==="connected"){ Engine.send("HELLO"); toast("⚙️ Temporal Engine linked"); } }
+  else if(msg.type==="engine"){ engineLine(String(msg.line||"")); }
+  else if(msg.type==="engineState"){ const was=Engine.state; Engine.state=msg.state;
+    if(msg.state==="connected" && was!=="connected"){ Engine.addLog("linked to TemporalEngine7"); Engine.send("STATUS"); toast("⚙️ Temporal Engine linked. Turn the phone volume up: the engine has no speaker!"); }
+    if(msg.state!=="connected" && was==="connected"){ Engine.addLog("link lost, reconnecting"); Engine.ready=false; }
+    updateEngineBadge(); }
 };
 // Android back button: close whatever is open, top-most first
 window.tmBack=()=>{
@@ -2340,55 +2404,163 @@ $("#musicBtn").onclick=()=>{ state.music=!state.music; store.setKV("music",state
 // browsers only allow sound after a tap, so a saved "music on" starts at the first touch
 document.addEventListener("pointerdown",()=>{ if(state.music){ ac(); musicSync(); } },{capture:true});
 
-/* ---------- TEMPORAL ENGINE: the physical brass console, linked over Bluetooth (Android app only) ----------
-   Engine -> app:  Y:1999 year on the drums · P:0-100 pressure · L:1999 knife switch thrown (fully charged)
-                   F fizzle (not enough charge) · A abort button · V valve vented · S:0/1/2 voice lever · K:1/0 knife
-   App -> engine:  HELLO · W:1 warp started · W:0 arrived · N launch refused · T:1/T:0 narrator talking        */
-const Engine={ state:"off", lever:1, pressure:0, year:null,
-  send(line){ if(IS_APP && this.state==="connected" && TMApp.engineSend) try{ TMApp.engineSend(line); }catch(e){} } };
-let warpAbort=false, secretStyle=null;
-const SECRET_STYLES=["giant","chipmunk","alien","pirate","wizard","scientist","announcer","sleepy","captain","robot"];
+/* ---------- TEMPORAL ENGINE No. 7: the brass toy, linked over Bluetooth Low Energy (Nordic UART) ----------
+   The toy's firmware is finished; this side matches its protocol exactly. Every message is plain text ending in "\n"
+   (the Android side adds and removes the newline and rebuilds messages split across Bluetooth packets).
+   Toy -> app:  YEAR:1999   a year drum moved (4 digits, may start with 0)
+                CHARGE:0..100   crank charge (rises while cranking, drains slowly)
+                READY:1 / READY:0   charge full and year valid (1900-3000) / no longer ready
+                LAUNCH:1999   knife switch thrown while ready -> time travel
+                FIZZLE   knife switch thrown while NOT ready
+                ABORT   abort button pressed during travel
+                VENT   valve wheel turned
+                MODE:0 / MODE:1 / MODE:2   mode lever: 0 centre (normal), 1 up (steam voice), 2 down (secret mode)
+   App -> toy:  TRAVEL   while the jump is under way (repeated every few seconds; keeps the lights spinning)
+                ARRIVED   the year is on screen (landing flash; the toy lands by itself after 12 s anyway)
+                LIGHTS:rainbow | LIGHTS:flash | LIGHTS:off | LIGHTS:auto   orb ring idle lights
+                STATUS   asks the toy to send YEAR, CHARGE, READY and MODE again                                  */
+const Engine={ state:"off", mode:0, charge:0, ready:false, year:null, dial:null, log:[], test:false,
+  linked(){ return this.state==="connected" || this.test; },
+  send(line){ this.addLog("→ "+line); if(IS_APP && this.state==="connected" && TMApp.engineSend) try{ TMApp.engineSend(line); }catch(e){} },
+  addLog(t){ this.log.push(`${new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"})}  ${t}`); if(this.log.length>60) this.log.shift(); const l=$("#etLog"); if(l){ l.textContent=this.log.slice().reverse().join("\n"); } } };
+let warpAbort=false, secretStyle=null, travelPing=null, lastRatchet=0;
+const SECRET_STYLES=["giant","chipmunk","alien","pirate","wizard","scientist","announcer","sleepy","captain"];
+const ENGINE_MIN=1900, ENGINE_MAX=3000;      // the toy only says READY for these years
+
+/* ---- phone vibration: backup for the toy's rumble motors ---- */
+const BUZZ={ launch:[200,100,200,100,200,100,200,100,200,100,200,100,200,100,200,100,200,100,200,100], arrived:[400], tick:[18], fail:[120,100,120] };
+function buzz(p){ try{ if(IS_APP && TMApp.vibrate) TMApp.vibrate(p.join(",")); else if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
 function engineEnabled(on){
-  if(!IS_APP || !TMApp.engineStart) return;
+  if(!IS_APP || !TMApp.engineStart){ updateEngineBadge(); return; }
   if(on) TMApp.engineStart(); else { TMApp.engineStop(); Engine.state="off"; updateEngineBadge(); }
 }
+function setEngineOn(on){ store.setKV("engineOn",on); $("#sEngineOn").checked=on; engineEnabled(on); }
+const ENGINE_WORDS={searching:"Looking for the engine…",connecting:"Connecting to the engine…",connected:"Engine linked",asking:"Allow “Nearby devices” to link the engine",
+  noperm:"Bluetooth permission was refused",btoff:"Turn on Bluetooth to link the engine",nobluetooth:"This device has no Bluetooth"};
 function updateEngineBadge(){
   const b=$("#engineBadge"); if(!b) return;
-  const st=Engine.state;
-  b.hidden = st==="off";
-  const words={searching:"Looking for the engine…",connecting:"Connecting to the engine…",connected:"Engine linked",asking:"Allow “Nearby devices” to link the engine",
-    noperm:"Bluetooth permission was refused",btoff:"Turn on Bluetooth to link the engine",nobluetooth:"This device has no Bluetooth"};
-  b.textContent = (st==="connected"?"⚙️ ":"🔌 ")+(words[st]||st)+(st==="connected"?` · ⚡ ${Engine.pressure}%`:"");
-  b.classList.toggle("ok",st==="connected");
-  const s=$("#sEngineState"); if(s) s.textContent=words[st]||(st==="off"?"Not linked":st);
+  const st=Engine.test && Engine.state!=="connected" ? "test" : Engine.state;
+  b.hidden = !IS_APP && !Engine.test;
+  let html;
+  if(st==="off") html=`<button class="eb-connect" id="ebConnect">🔌 Connect the Temporal Engine</button>`;
+  else if(st==="connected"||st==="test"){
+    const d=Engine.dial;
+    html=`<span class="eb-dot"></span>${st==="test"?"🧪 Test mode":"⚙️ Engine linked"}`+
+      (d!=null?` · <span class="${d<ENGINE_MIN||d>ENGINE_MAX?"eb-bad":""}">🎯 ${String(d).padStart(4,"0")}</span>`:"")+
+      ` <span class="eb-chg" title="Charge"><i style="width:${Engine.charge}%"></i></span> ${Engine.charge}%`+
+      (Engine.ready?` <b class="eb-ready">READY</b>`:"")+
+      (Engine.mode===1?" · 🚂":Engine.mode===2?" · 🤫":"")+
+      ` <button class="eb-lights" id="ebLights" aria-label="Change the engine's lights">🌈</button>`;
+  } else html=`<span class="eb-dot wait"></span>${ENGINE_WORDS[st]||st}`;
+  b.innerHTML=html;
+  b.classList.toggle("ok",st==="connected"||st==="test");
+  const c=$("#ebConnect"); if(c) c.onclick=()=>setEngineOn(true);
+  const L=$("#ebLights"); if(L) L.onclick=cycleLights;
+  const s=$("#sEngineState"); if(s) s.textContent=ENGINE_WORDS[st]||(st==="off"?"Not linked":st==="test"?"Test mode (no toy)":st);
+  // the console's power bar shows the crank charge while the engine is linked
+  if(Engine.linked() && !traveling){ const cells=[...pbar.children], lit=Math.round(Engine.charge/100*cells.length); cells.forEach((el,i)=>el.classList.toggle("lit",i<lit)); }
 }
+const LIGHT_MODES=["rainbow","flash","off","auto"]; let lightIx=-1;
+function cycleLights(){ lightIx=(lightIx+1)%LIGHT_MODES.length; Engine.send("LIGHTS:"+LIGHT_MODES[lightIx]); toast(["🌈 Rainbow lights","⚡ Flashing lights","🌑 Lights off","✨ Normal lights"][lightIx]); }
 function anyModalOpen(){ return ["#pinModal","#memModal","#setModal","#confirmModal"].some(id=>$(id).classList.contains("on")); }
-function engineLine(line){
-  const i=line.indexOf(":"), k=i<0?line:line.slice(0,i), v=i<0?"":line.slice(i+1);
-  if(k==="Y"){ const y=parseInt(v,10); if(isNaN(y)) return; Engine.year=y;
-    if(y<MIN_YEAR||y>MAX_YEAR){ $("#age").textContent=`⚠️ ${y} is outside the time machine (${MIN_YEAR}–${MAX_YEAR})`; return; }
-    if(!traveling){ state.year=y; renderConsole(); beep(); } }
-  else if(k==="P"){ Engine.pressure=Math.max(0,Math.min(100,parseInt(v,10)||0)); updateEngineBadge(); }
-  else if(k==="L"){ engineLaunch(parseInt(v,10)); }
-  else if(k==="F"){ fizzle(); }
-  else if(k==="A"){ if(traveling) warpAbort=true; else sputter(0.5); }
-  else if(k==="V"){ steamHiss(); }
-  else if(k==="S"){ Engine.lever=parseInt(v,10); if(Engine.lever===2) secretStyle=SECRET_STYLES[Math.floor(Math.random()*SECRET_STYLES.length)]; }
+
+/* one line from the toy (or from the test panel) */
+function engineLine(line, fake){
+  line=String(line||"").trim(); if(!line) return;
+  Engine.addLog((fake?"← (test) ":"← ")+line);
+  const i=line.indexOf(":"), k=(i<0?line:line.slice(0,i)).toUpperCase(), v=i<0?"":line.slice(i+1).trim();
+  if(k==="YEAR"){ const y=parseInt(v,10); if(isNaN(y)) return; Engine.dial=y;
+    if(y<MIN_YEAR||y>MAX_YEAR) $("#age").textContent=`⚠️ ${String(y).padStart(4,"0")} is outside the time machine (${MIN_YEAR}–${MAX_YEAR})`;
+    else if(!traveling){ state.year=y; renderConsole(); beep(); }
+    updateEngineBadge(); }
+  else if(k==="CHARGE"){ const c=Math.max(0,Math.min(100,parseInt(v,10)||0)), was=Engine.charge; Engine.charge=c;
+    if(c>was){ ratchet(); if(Math.floor(c/10)>Math.floor(was/10)) buzz(BUZZ.tick); }
+    updateEngineBadge(); }
+  else if(k==="READY"){ const r=v==="1"; if(r && !Engine.ready) steamWhistle(); Engine.ready=r; updateEngineBadge(); }
+  else if(k==="LAUNCH"){ engineLaunch(parseInt(v,10)); }
+  else if(k==="FIZZLE"){ fizzle(); }
+  else if(k==="ABORT"){ buzz(BUZZ.fail); if(traveling) warpAbort=true; else sputter(0.6); }
+  else if(k==="VENT"){ steamHiss(); }
+  else if(k==="MODE"){ const m=parseInt(v,10); if(![0,1,2].includes(m)) return; const was=Engine.mode; Engine.mode=m;
+    if(m===2) secretStyle=SECRET_STYLES[Math.floor(Math.random()*SECRET_STYLES.length)];
+    if(m!==was){ leverClick(); if(m===1){ steamWhistle(.5); toast("🚂 Steam voice"); } else if(m===2){ secretSting(); toast("🤫 Secret mode"); } else toast("Normal mode"); }
+    updateEngineBadge(); }
 }
 function engineLaunch(y){
-  if(isNaN(y)) y=Engine.year;
-  if(traveling || anyModalOpen()){ Engine.send("N"); return; }
-  if(isNaN(y) || y<MIN_YEAR || y>MAX_YEAR){ Engine.send("N"); toast(`The drums show ${y}. Set a year from ${MIN_YEAR} to ${MAX_YEAR}.`); sputter(0.8); return; }
+  if(traveling) return;
+  if(anyModalOpen()){ failSound(); buzz(BUZZ.fail); toast("Close the grown-up screen first, then throw the switch again."); return; }
+  if(isNaN(y) || y<MIN_YEAR || y>MAX_YEAR){ failSound(); buzz(BUZZ.fail); toast(`The drums show ${y}. Set a year from ${MIN_YEAR} to ${MAX_YEAR}.`); return; }
   if($("#lightbox").classList.contains("on")) $("#lightbox button").click();
   if($("#viewer").classList.contains("on")) closeViewer();
   if($("#today").classList.contains("on")) $("#tdClose").click();
-  state.year=y; renderConsole(); travel(y);
+  state.year=y; renderConsole(); travel(y,{fromEngine:true});
 }
 function fizzle(){
-  sputter(1.1);
+  failSound(); buzz(BUZZ.fail);
   toast("Not enough power! Crank the handle until the gauge is full.");
   if(state.sound) setTimeout(()=>runQueue([{tts:"Warning. Insufficient power. Crank the generator."}]),900);
 }
+// called by travel(): start / finish / cancel the toy's side of a jump
+function engineTravelStart(target,fromEngine){
+  if(!Engine.linked() && !fromEngine) return;
+  buzz(BUZZ.launch); launchSound(3);
+  if(Engine.mode===1) setTimeout(()=>steamWhistle(.9),300);
+  if(Engine.mode===2) setTimeout(secretSting,200);
+  Engine.send("TRAVEL"); clearInterval(travelPing); travelPing=setInterval(()=>Engine.send("TRAVEL"),2500);
+}
+function engineTravelEnd(target,fromEngine){
+  clearInterval(travelPing); travelPing=null;
+  if(!Engine.linked() && !fromEngine) return false;
+  Engine.send("ARRIVED"); arrivalClank(); buzz(BUZZ.arrived);
+  if(Engine.mode===1) setTimeout(steamHiss,500);
+  if(Engine.mode===2 && target===3000){ secretFinale(); return true; }   // replaces the normal announcement
+  return false;
+}
+function engineTravelCancel(){ clearInterval(travelPing); travelPing=null; }
+// secret mode + year 3000: the special sequence
+function secretFinale(){
+  Engine.send("LIGHTS:rainbow"); setTimeout(()=>Engine.send("LIGHTS:auto"),12000);
+  secretSting(); setTimeout(secretSting,900);
+  toast("🤫✨ SECRET: the end of the time stream! ✨");
+  if(state.sound) setTimeout(()=>runQueue([{tts:"Secret mode unlocked! Great Scott! You have reached the year three thousand, the very edge of the time stream. No time traveler has ever gone this far."}]),1600);
+}
+
+/* ---- engine sounds, made on the fly (no sound files needed) ---- */
+function tone(a,type,f0,f1,at,dur,vol,dest){ const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f0,at); if(f1) o.frequency.exponentialRampToValueAtTime(f1,at+dur);
+  g.gain.setValueAtTime(0.0001,at); g.gain.exponentialRampToValueAtTime(vol,at+Math.min(.02,dur/4)); g.gain.exponentialRampToValueAtTime(0.0001,at+dur); o.connect(g).connect(dest||a.destination); o.start(at); o.stop(at+dur+.02); }
+function noiseHit(a,at,dur,vol,type,f,q){ const n=a.createBufferSource(); n.buffer=noiseBuf(a,dur+.05); const g=a.createGain(); g.gain.setValueAtTime(vol,at); g.gain.exponentialRampToValueAtTime(0.0001,at+dur);
+  n.connect(biq(a,type,f,q)).connect(g).connect(a.destination); n.start(at); n.stop(at+dur+.05); }
+// ratchet click while cranking (at most ~12 a second)
+function ratchet(){ if(!state.sound) return; const now=performance.now(); if(now-lastRatchet<80) return; lastRatchet=now; const a=ac(); if(!a) return; const t=a.currentTime;
+  noiseHit(a,t,0.03,0.35,"bandpass",3200,4); tone(a,"square",1400,900,t,0.025,0.05); }
+function leverClick(){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime; noiseHit(a,t,0.05,0.4,"bandpass",1500,2); tone(a,"triangle",220,120,t,0.08,0.2); }
+// steam whistle (two pipes, a little breathy)
+function steamWhistle(len){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime, d=len||1.1;
+  for(const f of [740,932]){ const o=a.createOscillator(), g=a.createGain(), v=a.createOscillator(), vg=a.createGain(); o.type="sine"; o.frequency.setValueAtTime(f*.94,t); o.frequency.linearRampToValueAtTime(f,t+.12);
+    v.frequency.value=6; vg.gain.value=f*.006; v.connect(vg).connect(o.frequency);
+    g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.13,t+.08); g.gain.setValueAtTime(0.13,t+d-.15); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+    o.connect(g).connect(a.destination); o.start(t); v.start(t); o.stop(t+d+.05); v.stop(t+d+.05); }
+  const n=a.createBufferSource(); n.buffer=noiseBuf(a,d); const ng=a.createGain(); ng.gain.setValueAtTime(0.0001,t); ng.gain.exponentialRampToValueAtTime(0.06,t+.06); ng.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  n.connect(biq(a,"bandpass",2400,2)).connect(ng).connect(a.destination); n.start(t); n.stop(t+d); }
+// launch: knife-switch clunk, rising whine, rumble
+function launchSound(secs){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime, d=secs||3;
+  noiseHit(a,t,0.12,0.7,"lowpass",900); tone(a,"square",110,55,t,0.18,0.35);                    // clunk
+  const o=a.createOscillator(), g=a.createGain(); o.type="sawtooth"; o.frequency.setValueAtTime(180,t+.15); o.frequency.exponentialRampToValueAtTime(1800,t+d);   // whine
+  g.gain.setValueAtTime(0.0001,t+.15); g.gain.exponentialRampToValueAtTime(0.07,t+.6); g.gain.setValueAtTime(0.07,t+d-.3); g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  o.connect(biq(a,"lowpass",3000)).connect(g).connect(a.destination); o.start(t+.15); o.stop(t+d+.05);
+  const r=a.createOscillator(), rg=a.createGain(), lfo=a.createOscillator(), lg=a.createGain(); r.type="sawtooth"; r.frequency.value=42;   // rumble
+  lfo.frequency.value=9; lg.gain.value=0.12; lfo.connect(lg).connect(rg.gain);
+  rg.gain.setValueAtTime(0.0001,t+.1); rg.gain.exponentialRampToValueAtTime(0.25,t+.8); rg.gain.setValueAtTime(0.25,t+d-.4); rg.gain.exponentialRampToValueAtTime(0.0001,t+d);
+  r.connect(biq(a,"lowpass",160)).connect(rg).connect(a.destination); r.start(t+.1); lfo.start(t+.1); r.stop(t+d+.05); lfo.stop(t+d+.05); }
+// arrival: a heavy metal clank
+function arrivalClank(){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime;
+  noiseHit(a,t,0.25,0.6,"bandpass",700,1.5);
+  for(const [f,v] of [[187,.25],[421,.14],[853,.09],[1312,.05]]) tone(a,"triangle",f,f*.98,t,0.7,v); }
+function failSound(){ sputter(1.1); }
+// secret-mode sting: a quick magical arpeggio
+function secretSting(){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime;
+  [523,659,784,1047,1319,1568].forEach((f,i)=>{ tone(a,"triangle",f,null,t+i*.07,0.5,0.12); tone(a,"sine",f*2,null,t+i*.07,0.3,0.04); }); }
 // sputtering engine: low thumps and crackle
 function sputter(secs){
   if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime;
@@ -2407,7 +2579,33 @@ function steamHiss(){
   const g=a.createGain(); g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(0.35,t+0.06); g.gain.exponentialRampToValueAtTime(0.0001,t+1.5);
   n.connect(f).connect(g).connect(a.destination); n.start(t); n.stop(t+1.6);
 }
-$("#sEngineOn").onchange=e=>{ store.setKV("engineOn",e.target.checked); engineEnabled(e.target.checked); };
+$("#sEngineOn").onchange=e=>setEngineOn(e.target.checked);
+
+/* ---- hidden test panel: long-press the title (unlock with the PIN first) ---- */
+(()=>{
+  const t=$("header h1"); let lp=null;
+  const start=()=>{ lp=setTimeout(()=>{ lp=null; if(!unlocked){ toast("Unlock with the PIN to open the engine test panel"); return; } openEngineTest(); },800); };
+  const cancel=()=>{ if(lp){ clearTimeout(lp); lp=null; } };
+  t.addEventListener("pointerdown",start); ["pointerup","pointerleave","pointercancel"].forEach(ev=>t.addEventListener(ev,cancel));
+  t.addEventListener("contextmenu",e=>e.preventDefault());
+})();
+function openEngineTest(){
+  Engine.test=true; $("#engTest").classList.add("on"); Engine.addLog("test panel opened"); updateEngineBadge();
+}
+$("#etClose").onclick=()=>{ $("#engTest").classList.remove("on"); Engine.test=false; updateEngineBadge(); };
+$("#engTest").addEventListener("click",e=>{
+  const f=e.target.closest("[data-fake]"), s=e.target.closest("[data-send]");
+  if(f) engineLine(f.dataset.fake,true);
+  if(s) Engine.send(s.dataset.send);
+});
+$("#etCustom").onsubmit=e=>{ e.preventDefault(); const v=$("#etLine").value.trim(); if(v){ engineLine(v,true); $("#etLine").value=""; } };
+// the whole thing in order: dial a year, crank to full, ready, throw the switch
+$("#etFull").onclick=async()=>{
+  const y=$("#etYear").value||"1999", w=ms=>new Promise(r=>setTimeout(r,ms));
+  engineLine("YEAR:"+y.padStart(4,"0"),true); await w(500);
+  for(let c=0;c<=100;c+=5){ engineLine("CHARGE:"+c,true); await w(70); }
+  engineLine("READY:1",true); await w(1300); engineLine("LAUNCH:"+y.padStart(4,"0"),true); await w(400); engineLine("READY:0",true); engineLine("CHARGE:0",true);
+};
 
 /* ---------- grown-up PIN lock ---------- */
 let unlocked=false, lockTimer=null, pinEntry="", pinFails=0, pinBlockedUntil=0, pinThen=null;
@@ -2482,6 +2680,7 @@ renderAll();
   try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
   renderAll(); applyLock(); updateBackupInfo(); setTimeout(autoBackupCheck,6000);
   if(IS_APP){ const eo=await store.getKV("engineOn"); $("#sEngineOn").checked=!!eo; if(eo) engineEnabled(true); }
+  updateEngineBadge();
 })();
 })();
 </script>

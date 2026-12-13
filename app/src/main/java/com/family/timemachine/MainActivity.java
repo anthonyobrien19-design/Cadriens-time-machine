@@ -18,6 +18,9 @@ import android.bluetooth.le.ScanFilter;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.os.Build;
+import android.os.VibrationEffect;
+import android.os.Vibrator;
+import android.view.WindowManager;
 import android.os.Handler;
 import android.os.Looper;
 import android.os.ParcelUuid;
@@ -81,6 +84,7 @@ public class MainActivity extends Activity {
 
     // Nordic UART Service, as used by the engine's ESP32 firmware
     private static final UUID NUS = UUID.fromString("6e400001-b5a3-f393-e0a9-e50e24dcca9e");
+    private static final String ENGINE_NAME = "TemporalEngine7";   // the toy's Bluetooth name
     private static final UUID NUS_RX = UUID.fromString("6e400002-b5a3-f393-e0a9-e50e24dcca9e"); // phone -> engine
     private static final UUID NUS_TX = UUID.fromString("6e400003-b5a3-f393-e0a9-e50e24dcca9e"); // engine -> phone
     private static final UUID CCCD = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb");
@@ -383,7 +387,14 @@ public class MainActivity extends Activity {
 
     // ---------------- Temporal Engine link (Bluetooth Low Energy) ----------------
 
-    private void engineState(String state) { send(msg("engineState").put2("state", state)); }
+    private void engineState(String state) {
+        send(msg("engineState").put2("state", state));
+        // while the toy is linked, the phone sits in its viewport: keep the screen on so the link doesn't sleep
+        runOnUiThread(() -> {
+            if ("connected".equals(state)) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            else if ("off".equals(state)) getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        });
+    }
 
     private String[] blePerms() {
         if (Build.VERSION.SDK_INT >= 31)
@@ -416,7 +427,10 @@ public class MainActivity extends Activity {
         if (gatt != null || scanning) return;
         scanner = btAdapter.getBluetoothLeScanner();
         if (scanner == null) { engineBeginLater(3000); return; }
-        List<ScanFilter> filters = Collections.singletonList(new ScanFilter.Builder().setServiceUuid(new ParcelUuid(NUS)).build());
+        // match the toy by its Nordic UART service OR by its name (some ESP32 firmware only advertises the name)
+        List<ScanFilter> filters = Arrays.asList(
+                new ScanFilter.Builder().setServiceUuid(new ParcelUuid(NUS)).build(),
+                new ScanFilter.Builder().setDeviceName(ENGINE_NAME).build());
         ScanSettings settings = new ScanSettings.Builder().setScanMode(ScanSettings.SCAN_MODE_LOW_LATENCY).build();
         scanning = true;
         engineState("searching");
@@ -492,9 +506,17 @@ public class MainActivity extends Activity {
         @Override
         public void onDescriptorWrite(BluetoothGatt g, BluetoothGattDescriptor d, int status) { engineState("connected"); }
 
+        // Android 13 and newer deliver the bytes here
         @Override
-        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) {
-            byte[] v = c.getValue();
+        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c, byte[] value) { engineBytes(value); }
+
+        // Android 12 and older use this one
+        @Override
+        public void onCharacteristicChanged(BluetoothGatt g, BluetoothGattCharacteristic c) { engineBytes(c.getValue()); }
+
+        // The toy sends a text stream: every message ends with a newline, but one notification can
+        // hold part of a message or several messages, so collect bytes and split on "\n".
+        private void engineBytes(byte[] v) {
             if (v == null) return;
             synchronized (engineBuf) {
                 engineBuf.append(new String(v, StandardCharsets.UTF_8));
@@ -665,6 +687,31 @@ public class MainActivity extends Activity {
                     return null;
                 }
             }
+        }
+
+        // ----- vibration (backup for the toy's rumble motors) -----
+        // pattern = "on,off,on,off,..." in milliseconds, e.g. "200,100,200"
+        @JavascriptInterface
+        public void vibrate(String pattern) {
+            try {
+                Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                if (vib == null || !vib.hasVibrator()) return;
+                String[] parts = pattern.split(",");
+                long[] t = new long[parts.length + 1];
+                int[] amp = new int[parts.length + 1];
+                t[0] = 0; amp[0] = 0;                                   // start right away
+                for (int i = 0; i < parts.length; i++) {
+                    t[i + 1] = Math.max(0, Math.min(5000, Long.parseLong(parts[i].trim())));
+                    amp[i + 1] = (i % 2 == 0) ? 255 : 0;                // on = full strength, off = still
+                }
+                if (Build.VERSION.SDK_INT >= 26) vib.vibrate(VibrationEffect.createWaveform(t, amp, -1));
+                else vib.vibrate(t, -1);
+            } catch (Exception ignored) { }
+        }
+
+        @JavascriptInterface
+        public void vibrateStop() {
+            try { Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE); if (vib != null) vib.cancel(); } catch (Exception ignored) { }
         }
 
         // ----- the Temporal Engine -----
