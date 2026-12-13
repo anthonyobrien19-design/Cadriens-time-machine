@@ -17,6 +17,7 @@ import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanFilter;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
+import android.content.pm.ActivityInfo;
 import android.os.Build;
 import android.os.VibrationEffect;
 import android.os.Vibrator;
@@ -687,6 +688,23 @@ public class MainActivity extends Activity {
                     return null;
                 }
             }
+        }
+
+        // ----- screen rotation (set in the app's setup, behind the PIN) -----
+        // auto = follow the phone's own rotation setting; sensor = always rotate (even if rotation is locked);
+        // portrait / landscape / rlandscape / rportrait = lock it the way the phone sits in the engine's viewport
+        @JavascriptInterface
+        public void setOrientation(String mode) {
+            final int o;
+            switch (mode == null ? "auto" : mode) {
+                case "sensor":     o = ActivityInfo.SCREEN_ORIENTATION_FULL_SENSOR; break;
+                case "portrait":   o = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT; break;
+                case "landscape":  o = ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE; break;
+                case "rlandscape": o = ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE; break;
+                case "rportrait":  o = ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT; break;
+                default:           o = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED;
+            }
+            runOnUiThread(() -> setRequestedOrientation(o));
         }
 
         // ----- vibration (backup for the toy's rumble motors) -----

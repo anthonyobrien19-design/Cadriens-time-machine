@@ -270,6 +270,36 @@ label.chk{display:flex!important;gap:10px;align-items:center;color:var(--text)!i
 label.chk input{width:22px;height:22px}
 #engineBadge{position:relative;z-index:3;margin:4px auto 0;width:max-content;max-width:92%;padding:5px 12px;border-radius:999px;background:rgba(255,184,77,.15);border:1px solid rgba(255,184,77,.5);color:#ffd28a;font-size:13px;font-weight:800;font-family:system-ui,sans-serif}
 .arr-jumps{display:flex;gap:8px}
+#missionBar{position:relative;z-index:3;display:flex;align-items:center;gap:6px;margin:4px auto 8px;width:min(860px,94%);background:rgba(255,122,26,.18);border:2px solid var(--orange);border-radius:12px;padding:7px 10px;font-weight:700;font-size:14px}
+#missionBar[hidden]{display:none}
+#missionBar .mb-t{flex:1;line-height:1.3}
+#missionBar button{background:rgba(0,0,0,.35);color:inherit;border:0;border-radius:8px;padding:6px 9px;font:inherit;font-size:13px;cursor:pointer}
+#console.magic{animation:magicglow 2.3s ease-out}
+@keyframes magicglow{0%,100%{box-shadow:none}15%,55%{box-shadow:0 0 0 4px #fff6,0 0 50px 12px var(--neon)}}
+.tile .tbadge.flag{left:8px;right:auto;top:8px;bottom:auto}
+.tile.sealed .tnone{font-size:64px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.06) 0 10px,transparent 10px 20px)}
+.tile.shake{animation:tshake .5s}
+@keyframes tshake{20%,60%{transform:translateX(-8px) rotate(-2deg)}40%,80%{transform:translateX(8px) rotate(2deg)}}
+.bday-banner{font-size:clamp(20px,4vw,30px);font-weight:900;margin-bottom:10px;animation:spulseb 1.6s ease-in-out infinite}
+.sheet.pp{position:relative;max-width:760px}
+.pp-x{position:absolute;right:12px;top:10px;background:none;border:0;color:inherit;font-size:22px;cursor:pointer}
+.pp-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;text-align:center;margin:6px 0 4px}
+.pp-stats div{background:rgba(255,255,255,.07);border-radius:12px;padding:8px 4px;font-size:12px;opacity:.95}
+.pp-stats b{display:block;font-size:24px}
+.pp-stamps{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.pp-stamp{aspect-ratio:1;border:3px dashed rgba(255,255,255,.18);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;opacity:.45;font-size:11px;padding:6px}
+.pp-stamp span{font-size:24px;filter:grayscale(1)}
+.pp-stamp b{font-size:12px;line-height:1.1}
+.pp-stamp i{font-style:normal;opacity:.8}
+.pp-stamp.on{opacity:1;border:3px double #ff5a6a;color:#ffb3ba;transform:rotate(var(--r));background:rgba(255,60,80,.08)}
+.pp-stamp.on.fut{border-color:#a98bff;color:#d6c8ff;background:rgba(150,110,255,.1)}
+.pp-stamp.on span{filter:none}
+.pp-badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.pp-badge{display:grid;grid-template-columns:auto 1fr;column-gap:8px;align-items:center;background:rgba(255,255,255,.05);border-radius:12px;padding:8px;opacity:.5}
+.pp-badge span{grid-row:span 2;font-size:28px}
+.pp-badge b{font-size:13px} .pp-badge i{font-style:normal;font-size:11px;opacity:.85}
+.pp-badge.on{opacity:1;background:rgba(255,201,40,.14);outline:2px solid rgba(255,201,40,.5)}
+@media (max-width:560px){ .pp-stats b{font-size:19px} .hbtn#ppBtn{order:0} }
 #engineBadge[hidden]{display:none!important}
 #engineBadge{display:flex;align-items:center;gap:6px;flex-wrap:wrap;justify-content:center}
 #engineBadge .eb-connect{background:none;border:0;color:inherit;font:inherit;font-weight:800;cursor:pointer;padding:0}
@@ -445,6 +475,7 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSI1MCUiIGN5PSIzOCUiIHI9IjcwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJhMWQ2YiIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjMTIxYTRhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjIyIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJicmljayIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjRhNGYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjMzE0MWQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN0dWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY2YjZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZDIxYzI1Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzdHJlYWsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZmNmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzZmY2ZmYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN0cmVhazIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmYzZmI0IiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjNmYjQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDwhLS0gdGlsZSAtLT4KICA8cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iNDk2IiBoZWlnaHQ9IjQ5NiIgcng9IjExMiIgZmlsbD0idXJsKCNiZykiLz4KICA8cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iNDk2IiBoZWlnaHQ9IjQ5NiIgcng9IjExMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZjOTI4IiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPCEtLSBzdGFycyAtLT4KICA8ZyBmaWxsPSIjZmZmZmZmIj4KICAgIDxjaXJjbGUgY3g9Ijk2IiBjeT0iMTA0IiByPSI1Ii8+PGNpcmNsZSBjeD0iNDIwIiBjeT0iOTIiIHI9IjYiLz48Y2lyY2xlIGN4PSIzOTAiIGN5PSIxNzAiIHI9IjMuNSIvPgogICAgPGNpcmNsZSBjeD0iMTQwIiBjeT0iNDIwIiByPSI0Ii8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iNDIwIiByPSI0LjUiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjI1MCIgcj0iMyIvPgogICAgPHBhdGggZD0iTTM3MCA1OCBsNyAxNyAxNyA3IC0xNyA3IC03IDE3IC03IC0xNyAtMTcgLTcgMTcgLTd6IiBmaWxsPSIjZmZjOTI4Ii8+CiAgPC9nPgogIDwhLS0gc3BlZWQgc3RyZWFrcyAtLT4KICA8Zz4KICAgIDxyZWN0IHg9IjMwIiB5PSIyNDAiIHdpZHRoPSIxMjIiIGhlaWdodD0iMTYiIHJ4PSI4IiBmaWxsPSJ1cmwoI3N0cmVhaykiLz4KICAgIDxyZWN0IHg9IjUyIiB5PSIyOTMiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTQiIHJ4PSI3IiBmaWxsPSJ1cmwoI3N0cmVhazIpIi8+CiAgICA8cmVjdCB4PSIzOCIgeT0iMzQ2IiB3aWR0aD0iMTE0IiBoZWlnaHQ9IjEyIiByeD0iNiIgZmlsbD0idXJsKCNzdHJlYWspIi8+CiAgPC9nPgogIDwhLS0gYnJpY2s6IHN0dWRzIC0tPgogIDxnPgogICAgPHJlY3QgeD0iMTc2IiB5PSIxNDgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzNCIgcng9IjgiIGZpbGw9InVybCgjc3R1ZCkiLz4KICAgIDxlbGxpcHNlIGN4PSIyMDciIGN5PSIxNDgiIHJ4PSIzMSIgcnk9IjExIiBmaWxsPSIjZmY4YThkIi8+CiAgICA8cmVjdCB4PSIyODIiIHk9IjE0OCIgd2lkdGg9IjYyIiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0idXJsKCNzdHVkKSIvPgogICAgPGVsbGlwc2UgY3g9IjMxMyIgY3k9IjE0OCIgcng9IjMxIiByeT0iMTEiIGZpbGw9IiNmZjhhOGQiLz4KICA8L2c+CiAgPCEtLSBicmljayBib2R5IC0tPgogIDxyZWN0IHg9IjE0MCIgeT0iMTc0IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjIxNCIgcng9IjIyIiBmaWxsPSJ1cmwoI2JyaWNrKSIvPgogIDxyZWN0IHg9IjE0MCIgeT0iMzU2IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiByeD0iMTQiIGZpbGw9IiM5ZTBmMTciIG9wYWNpdHk9IjAuNTUiLz4KICA8cmVjdCB4PSIxNTAiIHk9IjE4MiIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIxMCIgcng9IjUiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjgiLz4KICA8IS0tIGNsb2NrIGZhY2UgLS0+CiAgPGNpcmNsZSBjeD0iMjYwIiBjeT0iMjc2IiByPSI3OCIgZmlsbD0iIzBiMTIzOCIgc3Ryb2tlPSIjZmZjOTI4IiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPGNpcmNsZSBjeD0iMjYwIiBjeT0iMjc2IiByPSI2NCIgZmlsbD0iIzExMjA1ZSIvPgogIDxnIHN0cm9rZT0iIzNmZjZmZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPGxpbmUgeDE9IjI2MCIgeTE9IjIyMCIgeDI9IjI2MCIgeTI9IjIzNCIvPjxsaW5lIHgxPSIzMTYiIHkxPSIyNzYiIHgyPSIzMDIiIHkyPSIyNzYiLz4KICAgIDxsaW5lIHgxPSIyNjAiIHkxPSIzMzIiIHgyPSIyNjAiIHkyPSIzMTgiLz48bGluZSB4MT0iMjA0IiB5MT0iMjc2IiB4Mj0iMjE4IiB5Mj0iMjc2Ii8+CiAgPC9nPgogIDwhLS0gaGFuZHMgc3Bpbm5pbmcgYmFja3dhcmRzIChjb3VudGVyLWNsb2Nrd2lzZSBhcnJvdykgLS0+CiAgPGxpbmUgeDE9IjI2MCIgeTE9IjI3NiIgeDI9IjI2MCIgeTI9IjIzOCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxsaW5lIHgxPSIyNjAiIHkxPSIyNzYiIHgyPSIyMjkiIHkyPSIyOTQiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIyNjAiIGN5PSIyNzYiIHI9IjkiIGZpbGw9IiNmZmM5MjgiLz4KICA8cGF0aCBkPSJNMjA2IDIxNCBBODggODggMCAwIDEgMzE2IDIwNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZjOTI4IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xOTYgMjAwIGw0IDMwIGwyNCAtMTggeiIgZmlsbD0iI2ZmYzkyOCIvPgo8L3N2Zz4=" alt="">
     <h1 id="title">TIME MACHINE</h1>
     <button class="hbtn brick b-orange press" id="todayBtn">📅<span class="lbl"> This Day</span></button>
+    <button class="hbtn brick b-blue press" id="ppBtn" aria-label="Time passport">🛂</button>
     <button class="hbtn brick b-gray press" id="musicBtn" aria-label="Theme music on or off">🎵</button>
     <button class="hbtn brick b-gray press" id="soundBtn" aria-label="Narrator on or off">🔊</button>
     <button class="hbtn brick b-gray press" id="setBtn" aria-label="Setup">⚙︎</button>
@@ -452,6 +483,7 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
   </header>
   <div class="status" id="status"></div>
   <div id="engineBadge" hidden></div>
+  <div id="missionBar" hidden></div>
 
   <section id="console" class="brick studs">
     <div class="display">
@@ -469,6 +501,7 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
       <button class="engage brick studs b-red press" id="engage">ENGAGE</button>
       <button class="ghost brick studs b-green press" id="myJump">⭐ My Jump</button>
       <button class="ghost brick studs b-blue press" id="random">🎲 Surprise</button>
+      <button class="ghost brick studs b-orange press" id="missionBtn">🎯 Mission</button>
     </div>
   </section>
 
@@ -505,6 +538,11 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     <input id="fTitle" maxlength="80" placeholder="First time building a spaceship" required>
     <label for="fStory">The story</label>
     <textarea id="fStory" placeholder="What happened, who was there, what he said…"></textarea>
+    <h3>🎁 Make it special (optional)</h3>
+    <label class="chk"><input type="checkbox" id="fSecret"> 🤫 Secret message: hidden until he lands in this year with the engine's lever DOWN (secret mode)</label>
+    <label class="chk"><input type="checkbox" id="fCapsule"> 🔒 Time capsule: sealed until a date you choose</label>
+    <div id="fCapWrap" hidden><label for="fOpens">Opens on</label><input type="date" id="fOpens">
+      <div class="note">Until then he sees a locked capsule and a countdown. A capsule can live in a future year too: set "When did it happen?" to that year and he has to travel there.</div></div>
     <label>Photos &amp; videos</label>
     <input type="file" id="fFiles" accept="image/*,video/*" multiple>
     <div class="thumbs" id="fThumbs"></div>
@@ -589,7 +627,24 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     <div class="note">Links the brass console (ESP32) over Bluetooth. Bluetooth is a short-range radio between the engine and this device, not the internet.</div>
     <label class="chk"><input type="checkbox" id="sEngineOn"> Link to the Temporal Engine</label>
     <div class="note">Status: <b id="sEngineState">Not linked</b></div>
+    <label for="sRotate">📱 Screen rotation (this phone)</label>
+    <select id="sRotate">
+      <option value="auto">Follow the phone's rotation setting</option>
+      <option value="sensor">Always rotate, even if rotation is locked</option>
+      <option value="portrait">Lock: portrait</option>
+      <option value="landscape">Lock: landscape</option>
+      <option value="rlandscape">Lock: landscape, flipped</option>
+      <option value="rportrait">Lock: portrait, upside down</option>
+    </select>
+    <div class="note">Lock it to match how the phone sits in the engine's viewport. This changes right away.</div>
     </div>
+
+    <h3>✨ Engine extras</h3>
+    <label class="chk"><input type="checkbox" id="xMagic"> Magic years: special years flash the lights and the narrator reacts</label>
+    <div class="note">Built in: his birth year, 1900, 1955, 1969, 1985, 2015 and 3000. Add your own below, one per line.</div>
+    <textarea id="xMagicList" placeholder="1999: The year Mom and Dad got married!&#10;2017: Your first day of school!"></textarea>
+    <label class="chk"><input type="checkbox" id="xCoach"> Narrator coaches the cranking ("Keep cranking!", "Throw the switch!")</label>
+    <label class="chk"><input type="checkbox" id="xIdle"> After 10 quiet minutes, the engine spins its lights and calls him back (8 am to 8 pm)</label>
 
     <h3>💾 Backup</h3>
     <div class="note" id="sBackupNote"></div>
@@ -657,6 +712,7 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
 </div>
 <div id="lightbox"><button aria-label="Close">✕</button></div>
 <input type="file" id="factFile" accept="image/*" hidden>
+<div class="modal" id="ppModal"><div class="sheet pp"><button type="button" id="ppClose" class="pp-x" aria-label="Close">✕</button><div id="ppBody"></div></div></div>
 <div id="engTest" role="dialog" aria-label="Temporal Engine test panel">
   <div class="et-head"><b>🧪 Engine test panel</b><button id="etClose" aria-label="Close">✕</button></div>
   <div class="et-note">Fakes messages from the toy so you can check everything without it. Turn the volume up.</div>
@@ -1395,7 +1451,7 @@ const DIG=["abcdef","bc","abged","abgcd","fgbc","afgcd","afgedc","abc","abcdefg"
 function segDigit(n){ const on=DIG[n]; return `<svg viewBox="0 0 50 90" aria-hidden="true">${Object.entries(SEG).map(([k,[x,y,w,h]])=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3" class="${on.includes(k)?"on":"off"}"/>`).join("")}</svg>`; }
 
 /* ---------- console ---------- */
-function yearsWithMemories(){ const m={}; for(const x of state.memories){ const y=+x.date.slice(0,4); m[y]=(m[y]||0)+1; } return m; }
+function yearsWithMemories(){ const m={}; for(const x of kidMems()){ const y=+x.date.slice(0,4); m[y]=(m[y]||0)+1; } return m; }
 function renderTitle(){ const n=state.config.name; $("#title").textContent=n?`${possessive(n)} TIME MACHINE`:"TIME MACHINE"; document.title=n?`${n}'s Time Machine`:"Time Machine"; }
 // the slider runs 0-1000: 1900-1950 gets the first tenth, 1950 to today most of it, the far future the last part
 const P50=100, PNOW=780, Y50=1950;
@@ -1424,6 +1480,7 @@ function renderConsole(){
   }
   for(const y of [2100,2500,3000]) html+=`<div class="tick future y${y}" style="left:${yToPos(y)/10}%"><i></i>${y}</div>`;
   $("#ticks").innerHTML=html;
+  dialWatch(state.year);
 }
 function setYear(y){ state.year=y; renderConsole(); beep(); }
 $("#slider").addEventListener("input",e=>{ state.year=posToY(+e.target.value); renderConsole(); });
@@ -1671,7 +1728,8 @@ function playSting(style){
 
 
 function stopAll(){ speakToken++; try{ speechSynthesis.cancel(); }catch(e){} if(currentAudio){ currentAudio.pause(); currentAudio=null; } if(currentFx) currentFx(); }
-async function runQueue(steps, onStep){ Music.duck(true); try{ return await _runQueue(steps,onStep); } finally{ Music.duck(false); } }
+let qBusy=0;
+async function runQueue(steps, onStep){ qBusy++; Music.duck(true); try{ return await _runQueue(steps,onStep); } finally{ qBusy=Math.max(0,qBusy-1); Music.duck(false); } }
 async function _runQueue(steps, onStep){
   stopAll(); const my=++speakToken; let stung=false;
   for(let i=0;i<steps.length;i++){
@@ -1728,7 +1786,7 @@ function travel(target, opts){
     if(p<1) requestAnimationFrame(frame);
     else{
       const F=$("#flash"); F.style.transition="none"; F.style.opacity=1;
-      requestAnimationFrame(()=>{ W.classList.remove("on"); state.arrivedYear=target; renderArrival(); if(!engineTravelEnd(target,fromEngine)) announceArrival(target);
+      requestAnimationFrame(()=>{ W.classList.remove("on"); state.arrivedYear=target; renderArrival(); afterArrival(target,fromEngine);
         F.style.transition="opacity .9s"; F.style.opacity=0; traveling=false; });
     }
   }
@@ -1742,14 +1800,14 @@ function abortWarp(W,from){
     setTimeout(()=>{ F.style.background=""; },1300); traveling=false; state.year=state.arrivedYear ?? from; renderConsole();
     toast("⚠️ Jump aborted!"); if(state.sound) setTimeout(()=>runQueue([{tts:"Jump aborted. Temporal engine stalled."}]),700); });
 }
-function announceArrival(y){
+function announceArrival(y,pre,post){
   if(!state.sound) return;
-  const n=state.memories.filter(m=>+m.date.slice(0,4)===y).length, by=birthYear();
+  const here=memsForYear(y), n=here.length, sealedN=unlocked?0:here.filter(isSealed).length, by=birthYear();
   let who=""; if(by){ const a=y-by; who = a<0?`This is ${-a} years before you were born.` : a===0?"This is the year you were born!" : `This is the year you turned ${a}.`; }
   if(by && y>THIS_YEAR) who = y-by<=110 ? `In this year you will be ${y-by}.` : "";
   const era=eraOf(y);
-  const found = n ? `${n} memor${n>1?"ies":"y"} detected.` : y>THIS_YEAR ? `This is the future. Nobody knows what it holds yet, but welcome to ${era.name}. ${era.blurb}` : `No family memories here yet, but this is ${era.name}. ${era.blurb}`;
-  runQueue([{tts:`Time jump complete. Welcome to ${y}. ${who} ${found}`}]);
+  const found = n ? `${n} memor${n>1?"ies":"y"} detected.${sealedN?(sealedN===1?" One is a sealed time capsule!":` ${sealedN} are sealed time capsules!`):""}` : y>THIS_YEAR ? `This is the future. Nobody knows what it holds yet, but welcome to ${era.name}. ${era.blurb}` : `No family memories here yet, but this is ${era.name}. ${era.blurb}`;
+  runQueue([{tts:`${pre?pre+" ":""}Time jump complete. Welcome to ${y}. ${who} ${found}${post||""}`}]);
 }
 
 /* ---------- arrival ---------- */
@@ -1760,16 +1818,19 @@ function renderArrival(){
     $("#goSetup").onclick=openSettings; return;
   }
   if(y==null){
-    const n=state.memories.length;
-    el.innerHTML=`<div class="empty"><div class="big">🚀</div><h2>Pick a year and hit ENGAGE</h2>${n?`${n} memor${n>1?"ies":"y"} saved across time. The machine reaches from ${MIN_YEAR} all the way to ${MAX_YEAR}.`:"No memories yet. Tap the yellow + brick to add the first one."}
+    const n=kidMems().length, caps=newlyOpenCapsules(), nm0=state.config.name;
+    const extra=(isBirthday()?`<div class="bday-banner">🎂 Happy birthday${nm0?", "+esc(nm0):""}! 🎉</div>`:"")+(caps.length&&!unlocked?`<div class="btns"><button class="btn brick b-orange press" id="goCap">🎁 A time capsule has opened! Go to ${caps[0].date.slice(0,4)}</button></div>`:"");
+    el.innerHTML=`<div class="empty">${extra}<div class="big">🚀</div><h2>Pick a year and hit ENGAGE</h2>${n?`${n} memor${n>1?"ies":"y"} saved across time. The machine reaches from ${MIN_YEAR} all the way to ${MAX_YEAR}.`:"No memories yet. Tap the yellow + brick to add the first one."}
       <div class="btns"><button class="btn brick b-orange press" id="goToday">📅 What happened on this day?</button></div></div>`;
-    $("#goToday").onclick=openToday; return;
+    $("#goToday").onclick=openToday;
+    const gc=$("#goCap"); if(gc) gc.onclick=()=>{ const y=+caps[0].date.slice(0,4); state.year=y; renderConsole(); travel(y); };
+    return;
   }
-  const list=state.memories.filter(m=>+m.date.slice(0,4)===y).sort((a,b)=>a.date.localeCompare(b.date));
+  const list=memsForYear(y);
   if(!list.length){ renderEraYear(el,y); return; }
   document.body.classList.add("arrived");
   const by=birthYear(), a=by?y-by:null;
-  const nm=state.config.name||"you"; const sub = a==null?"" : a<0?`${-a} year${a<-1?"s":""} before ${esc(nm)} ${nm==="you"?"were":"was"} born` : a===0?`The year ${esc(nm)} ${nm==="you"?"were":"was"} born` : `The year ${esc(nm)} turned ${a}`;
+  const nm=state.config.name||"you"; const sub = a==null?"" : y>THIS_YEAR?`The year ${esc(nm)} ${nm==="you"?"turn":"turns"} ${a}` : a<0?`${-a} year${a<-1?"s":""} before ${esc(nm)} ${nm==="you"?"were":"was"} born` : a===0?`The year ${esc(nm)} ${nm==="you"?"were":"was"} born` : `The year ${esc(nm)} turned ${a}`;
   el.innerHTML=`<div class="arr-bar">
       <button class="brick b-gray press" id="backBtn">⏪ New jump</button>
       <div class="sp-year">${y}</div>
@@ -1778,7 +1839,11 @@ function renderArrival(){
     <div class="space">${list.map(tileHTML).join("")}</div>`;
   $("#backBtn").onclick=()=>{ stopAll(); document.body.classList.remove("arrived"); el.innerHTML=""; };
   $("#arrRandom").onclick=()=>$("#random").click(); $("#arrMine").onclick=()=>$("#myJump").click();
-  el.querySelectorAll("[data-tile]").forEach(t=>t.onclick=()=>openViewer(list,+t.dataset.tile));
+  const vl=unlocked?list:list.filter(m=>!isSealed(m));
+  el.querySelectorAll("[data-tile]").forEach(t=>t.onclick=async()=>{ const m=list[+t.dataset.tile];
+    if(isSealed(m) && !unlocked){ capsuleTap(m,t); return; }
+    if(m.opens && !unlocked && !isSecret(m) && !passport.capsules[m.id]) await capsuleOpen(m);
+    openViewer(vl, Math.max(0,vl.indexOf(m))); });
 }
 function renderEraYear(el,y){
   const ys=Object.keys(yearsWithMemories()).map(Number).sort((a,b)=>a-b);
@@ -1825,19 +1890,21 @@ function pickFactPhoto(id,done){
 function tileHTML(m,i){
   const img=(m.media||[]).find(x=>x.type==="image"), vid=(m.media||[]).find(x=>x.type==="video");
   const cls=["b-red","b-blue","b-green","b-yellow","b-orange"][i%5], d=parseDate(m.date);
-  const thumb = img ? `<img src="${urlFor(img.blob)}" alt="">` : vid ? `<video src="${urlFor(vid.blob)}" muted playsinline preload="metadata"></video>` : `<div class="tnone">${ICONS[i%ICONS.length]}</div>`;
+  const sealed=isSealed(m) && !unlocked;
+  const thumb = sealed ? `<div class="tnone">🔒</div>` : img ? `<img src="${urlFor(img.blob)}" alt="">` : vid ? `<video src="${urlFor(vid.blob)}" muted playsinline preload="metadata"></video>` : `<div class="tnone">${ICONS[i%ICONS.length]}</div>`;
   const n=(m.media||[]).length;
-  return `<button class="tile brick studs ${cls}" data-tile="${i}" style="--d:${i*110}ms;--f:${(i%4)*0.7}s">
+  return `<button class="tile brick studs ${cls} ${sealed?"sealed":""}" data-tile="${i}" style="--d:${i*110}ms;--f:${(i%4)*0.7}s">
     <div class="tthumb">${thumb}
       ${n>1?`<span class="tbadge">📷 ${n}</span>`:vid?`<span class="tbadge">▶ video</span>`:""}
-      ${m.voiceNote?`<span class="tbadge mic">🎙</span>`:""}</div>
-    <div class="tinfo"><span class="tdate">${MONTHS[d.getMonth()].slice(0,3).toUpperCase()} ${d.getDate()}</span><b>${esc(m.title)}</b></div></button>`;
+      ${m.voiceNote&&!sealed?`<span class="tbadge mic">🎙</span>`:""}
+      ${isSecret(m)?`<span class="tbadge flag">🤫 Secret</span>`:m.opens?`<span class="tbadge flag">${isSealed(m)?"🔒 Sealed":"🎁 Capsule"}</span>`:""}</div>
+    <div class="tinfo"><span class="tdate">${sealed?(()=>{ const o=parseDate(m.opens); return `OPENS ${MONTHS[o.getMonth()].slice(0,3).toUpperCase()} ${o.getDate()}, ${o.getFullYear()}`; })():`${MONTHS[d.getMonth()].slice(0,3).toUpperCase()} ${d.getDate()}`}</span><b>${esc(m.title)}</b></div></button>`;
 }
 
 /* ---------- memory viewer ---------- */
 let vList=[], vIdx=0, vPhoto=0, vFx=null;
 function openViewer(list,i){ vList=list; vIdx=i; $("#viewer").classList.add("on"); showMemory(true); }
-function closeViewer(){ stopAll(); $("#viewer").querySelectorAll("video").forEach(v=>v.pause()); $("#viewer").classList.remove("on"); setPlaying(null); }
+function closeViewer(){ stopAll(); stopSecretSpin(); $("#viewer").querySelectorAll("video").forEach(v=>v.pause()); $("#viewer").classList.remove("on"); setPlaying(null); }
 function showMemory(autoplay){
   stopAll(); setPlaying(null);
   const m=vList[vIdx], a=ageAt(m.date), media=m.media||[]; vPhoto=0;
@@ -1942,6 +2009,7 @@ function openMemForm(m, defDate){
   renderThumbs();
   memRec=recorder($("#fRec"),()=>pendingVoice,b=>pendingVoice=b);
   $("#fFx").innerHTML=fxOptions(m&&m.fx||"normal");
+  $("#fSecret").checked=!!(m&&m.secret); $("#fCapsule").checked=!!(m&&m.opens); $("#fOpens").value=(m&&m.opens)||""; capUI();
   $("#memModal").classList.add("on");
 }
 function closeMemForm(){ memRec&&memRec.stop(); $("#memModal").classList.remove("on"); }
@@ -1966,11 +2034,18 @@ function shrink(file,max){
   });
 }
 $("#fCancel").onclick=closeMemForm;
+function capUI(){ const on=$("#fCapsule").checked; $("#fCapWrap").hidden=!on; $("#fDate").max=on?`${MAX_YEAR}-12-31`:todayISO();
+  const t=new Date(); t.setDate(t.getDate()+1); $("#fOpens").min=`${t.getFullYear()}-${pad(t.getMonth()+1)}-${pad(t.getDate())}`; $("#fOpens").max=`${MAX_YEAR}-12-31`; }
+$("#fCapsule").onchange=()=>{ capUI(); if($("#fCapsule").checked && !$("#fOpens").value && $("#fDate").value>todayISO()) $("#fOpens").value=$("#fDate").value; };
 $("#memForm").addEventListener("submit",async e=>{
   e.preventDefault();
+  if($("#fCapsule").checked && !$("#fOpens").value){ toast("Pick the date the time capsule opens"); $("#fOpens").focus(); return; }
+  if(!$("#fCapsule").checked && $("#fDate").value>todayISO()){ toast("Only a time capsule can be dated in the future"); return; }
   const rec={ id: editing?editing.id:("m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),
     date:$("#fDate").value, title:$("#fTitle").value.trim(), story:$("#fStory").value.trim(), narration:$("#fNarr").value.trim(),
     media:pendingMedia, voiceNote:pendingVoice, fx:$("#fFx").value, updatedAt:Date.now() };
+  if($("#fSecret").checked) rec.secret=true;
+  if($("#fCapsule").checked) rec.opens=$("#fOpens").value;
   try{
     await store.putMemory(rec);
     const i=state.memories.findIndex(m=>m.id===rec.id); if(i>=0) state.memories[i]=rec; else state.memories.push(rec);
@@ -1998,6 +2073,7 @@ function openSettings(){
   $("#sPin").value=""; $("#sPin2").value="";
   $("#sPinNote").textContent = c.pinHash ? "A PIN is set. Leave these blank to keep it, or type a new one to change it." : "Set a PIN so only grown-ups can add or change memories and setup. Write it down somewhere safe.";
   $("#sGFx").innerHTML=fxOptions(c.greetFx||"normal");
+  $("#xMagic").checked=c.xMagic!==false; $("#xCoach").checked=c.xCoach!==false; $("#xIdle").checked=c.xIdle!==false; $("#xMagicList").value=c.magicYears||"";
   $("#sTheme").innerHTML=Object.entries(THEMES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join(""); $("#sTheme").value=themeKey;
   pendingGreeting=c.greeting||null; setRec=recorder($("#sRec"),()=>pendingGreeting,b=>pendingGreeting=b);
   $("#setModal").classList.add("on");
@@ -2027,7 +2103,8 @@ $("#setForm").addEventListener("submit",async e=>{
     pinHash=await hashPin(p1);
   }
   state.config={ ...state.config, name:$("#sName").value.trim(), birthday:$("#sBirth").value, me:$("#sMe").value.trim(),
-    style:$("#sStyle").value, engine:$("#sEngine").value, voiceURI:IS_APP?state.config.voiceURI:$("#sVoice").value, nativeVoice:IS_APP?$("#sVoice").value:state.config.nativeVoice, pitch:+$("#sPitch").value, rate:+$("#sRate").value, greeting:pendingGreeting, greetFx:$("#sGFx").value, pinHash, theme:$("#sTheme").value };
+    style:$("#sStyle").value, engine:$("#sEngine").value, voiceURI:IS_APP?state.config.voiceURI:$("#sVoice").value, nativeVoice:IS_APP?$("#sVoice").value:state.config.nativeVoice, pitch:+$("#sPitch").value, rate:+$("#sRate").value, greeting:pendingGreeting, greetFx:$("#sGFx").value, pinHash, theme:$("#sTheme").value,
+    xMagic:$("#xMagic").checked, xCoach:$("#xCoach").checked, xIdle:$("#xIdle").checked, magicYears:$("#xMagicList").value.trim() };
   try{ await store.setKV("config",state.config); }catch(err){ toast("Couldn't save setup"); }
   const newPin=pinHash!==keepPin; if(newPin){ unlocked=true; bumpLockTimer(); }
   closeSettings(); renderAll(); applyLock(); toast(newPin?"Saved. PIN set: tap 🔓 Lock when you're done editing.":"Setup saved");
@@ -2060,6 +2137,7 @@ function backupFiles(){
   }
   meta.factPhotos={};
   for(const [id,b] of Object.entries(state.factPhotos||{})){ if(!b) continue; const p=`era-photos/${safeName(id)}.${extFor(b)}`; files.push({path:p,blob:b}); meta.factPhotos[id]={file:p,mime:b.type||""}; }
+  meta.passport=passport;
   const readme=`TIME MACHINE BACKUP\nMade ${new Date().toLocaleString()}\n${state.memories.length} memories.\n\nThe "memories" folder has every photo, video and voice recording, one folder per memory, named by date and title.\nmemories.json holds the titles, stories and settings.\nTo bring everything back, open the time machine, unlock with the PIN, open setup and choose "Restore from backup".\n`;
   files.unshift({path:"memories.json",blob:new Blob([JSON.stringify(meta,null,1)],{type:"application/json"})},{path:"README.txt",blob:new Blob([readme],{type:"text/plain"})});
   return {files,count:state.memories.length};
@@ -2168,7 +2246,7 @@ async function restoreFile(src){
     // voice choices belong to each device (the tablet's voices differ from the computer's), so keep this device's
     for(const k of ["engine","nativeVoice","voiceURI"]) if(state.config[k]!==undefined) cfg[k]=state.config[k];
     await store.clearMemories(); for(const m of mems) await store.putMemory(m); await store.setKV("config",cfg); await store.setKV("factPhotos",fps);
-    state.config=cfg; state.memories=mems; state.factPhotos=fps; state.arrivedYear=null; unlocked=false; closeSettings(); renderAll(); applyLock(); musicSync();
+    state.config=cfg; state.memories=mems; state.factPhotos=fps; passport=mergePassport(passport,meta.passport); savePassport(); state.arrivedYear=null; unlocked=false; closeSettings(); renderAll(); applyLock(); musicSync();
     await store.setKV("dirty",false); state.dirty=false; updateBackupInfo();
     toast(`Restored ${mems.length} memories`);
   });
@@ -2206,7 +2284,7 @@ window.tmNative=msg=>{
   else if(msg.type==="toast"){ toast(msg.message); }
   else if(msg.type==="engine"){ engineLine(String(msg.line||"")); }
   else if(msg.type==="engineState"){ const was=Engine.state; Engine.state=msg.state;
-    if(msg.state==="connected" && was!=="connected"){ Engine.addLog("linked to TemporalEngine7"); Engine.send("STATUS"); toast("⚙️ Temporal Engine linked. Turn the phone volume up: the engine has no speaker!"); }
+    if(msg.state==="connected" && was!=="connected"){ Engine.addLog("linked to TemporalEngine7"); Engine.send("STATUS"); toast("⚙️ Temporal Engine linked. Turn the phone volume up: the engine has no speaker!"); setTimeout(birthdayHello,2500); }
     if(msg.state!=="connected" && was==="connected"){ Engine.addLog("link lost, reconnecting"); Engine.ready=false; }
     updateEngineBadge(); }
 };
@@ -2255,11 +2333,12 @@ $("#tdPick").onchange=e=>{ if(e.target.value){ stopAll(); tdDate=e.target.value;
 function renderToday(){
   const d=parseDate(tdDate), md=tdDate.slice(5), yr=d.getFullYear();
   $("#tdDate").textContent=`${MONTHS[d.getMonth()]} ${d.getDate()}`;
-  const mine=state.memories.filter(m=>m.date.slice(5)===md && m.date<=tdDate).sort((a,b)=>a.date.localeCompare(b.date));
+  const shown=kidMems().filter(m=>!isSealed(m)&&!isSecret(m));
+  const mine=shown.filter(m=>m.date.slice(5)===md && m.date<=tdDate).sort((a,b)=>a.date.localeCompare(b.date));
   // nearby (within 3 days, any year) if nothing exact
   let near=[];
   if(!mine.length){
-    near=state.memories.filter(m=>{ const x=parseDate(`${yr}-${m.date.slice(5)}`); return Math.abs(x-d)<=3*864e5 && m.date.slice(5)!==md; }).sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
+    near=shown.filter(m=>{ const x=parseDate(`${yr}-${m.date.slice(5)}`); return Math.abs(x-d)<=3*864e5 && m.date.slice(5)!==md; }).sort((a,b)=>a.date.slice(5).localeCompare(b.date.slice(5)));
   }
   const world=(HISTORY[md]||[]).slice().sort((a,b)=>a[0]-b[0]);
   const isBday = state.config.birthday && state.config.birthday.slice(5)===md;
@@ -2468,20 +2547,21 @@ function anyModalOpen(){ return ["#pinModal","#memModal","#setModal","#confirmMo
 /* one line from the toy (or from the test panel) */
 function engineLine(line, fake){
   line=String(line||"").trim(); if(!line) return;
-  Engine.addLog((fake?"← (test) ":"← ")+line);
+  Engine.addLog((fake?"← (test) ":"← ")+line); lastAct=Date.now(); beats=0;
   const i=line.indexOf(":"), k=(i<0?line:line.slice(0,i)).toUpperCase(), v=i<0?"":line.slice(i+1).trim();
   if(k==="YEAR"){ const y=parseInt(v,10); if(isNaN(y)) return; Engine.dial=y;
     if(y<MIN_YEAR||y>MAX_YEAR) $("#age").textContent=`⚠️ ${String(y).padStart(4,"0")} is outside the time machine (${MIN_YEAR}–${MAX_YEAR})`;
-    else if(!traveling){ state.year=y; renderConsole(); beep(); }
+    else if(!traveling){ if(document.body.classList.contains("arrived") && !$("#viewer").classList.contains("on") && !anyModalOpen()){ const bb=$("#backBtn"); if(bb){ stopAll(); bb.click(); } } state.year=y; renderConsole(); beep(); }
     updateEngineBadge(); }
   else if(k==="CHARGE"){ const c=Math.max(0,Math.min(100,parseInt(v,10)||0)), was=Engine.charge; Engine.charge=c;
     if(c>was){ ratchet(); if(Math.floor(c/10)>Math.floor(was/10)) buzz(BUZZ.tick); }
+    coachCharge(c,was);
     updateEngineBadge(); }
-  else if(k==="READY"){ const r=v==="1"; if(r && !Engine.ready) steamWhistle(); Engine.ready=r; updateEngineBadge(); }
+  else if(k==="READY"){ const r=v==="1"; if(r && !Engine.ready){ steamWhistle(); coachReady(); } Engine.ready=r; updateEngineBadge(); }
   else if(k==="LAUNCH"){ engineLaunch(parseInt(v,10)); }
   else if(k==="FIZZLE"){ fizzle(); }
-  else if(k==="ABORT"){ buzz(BUZZ.fail); if(traveling) warpAbort=true; else sputter(0.6); }
-  else if(k==="VENT"){ steamHiss(); }
+  else if(k==="ABORT"){ if(traveling){ buzz(BUZZ.fail); warpAbort=true; } else toyHome(); }
+  else if(k==="VENT"){ steamHiss(); toyNext(); }
   else if(k==="MODE"){ const m=parseInt(v,10); if(![0,1,2].includes(m)) return; const was=Engine.mode; Engine.mode=m;
     if(m===2) secretStyle=SECRET_STYLES[Math.floor(Math.random()*SECRET_STYLES.length)];
     if(m!==was){ leverClick(); if(m===1){ steamWhistle(.5); toast("🚂 Steam voice"); } else if(m===2){ secretSting(); toast("🤫 Secret mode"); } else toast("Normal mode"); }
@@ -2494,6 +2574,7 @@ function engineLaunch(y){
   if($("#lightbox").classList.contains("on")) $("#lightbox button").click();
   if($("#viewer").classList.contains("on")) closeViewer();
   if($("#today").classList.contains("on")) $("#tdClose").click();
+  if($("#ppModal").classList.contains("on")) closePassport();
   state.year=y; renderConsole(); travel(y,{fromEngine:true});
 }
 function fizzle(){
@@ -2607,6 +2688,258 @@ $("#etFull").onclick=async()=>{
   engineLine("READY:1",true); await w(1300); engineLine("LAUNCH:"+y.padStart(4,"0"),true); await w(400); engineLine("READY:0",true); engineLine("CHARGE:0",true);
 };
 
+/* =====================================================================================
+   EXTRAS: things the app adds on top of the toy, using only the toy's existing messages
+   (magic years, secret messages, time capsules, passport + badges, missions,
+    toy controls on arrival, cranking coach, birthday mode, idle "standing by")
+   ===================================================================================== */
+const isSecret=m=>!!(m&&m.secret);
+const isSealed=m=>!!(m&&m.opens) && todayISO()<m.opens;
+function secretModeOn(){ return Engine.linked() && Engine.mode===2; }
+// what Eli can see: secret messages stay hidden (Dad sees everything once unlocked)
+function kidMems(){ return unlocked ? state.memories : state.memories.filter(m=>!isSecret(m)); }
+function memsForYear(y){ return state.memories.filter(m=>+m.date.slice(0,4)===y && (unlocked || !isSecret(m) || secretModeOn())).sort((a,b)=>a.date.localeCompare(b.date)); }
+function isBirthday(){ const b=state.config.birthday; return !!b && todayISO().slice(5)===b.slice(5); }
+let lsT=null;
+function lightShow(mode,ms){ Engine.send("LIGHTS:"+mode); clearTimeout(lsT); lsT=setTimeout(()=>Engine.send("LIGHTS:auto"),ms||2500); }
+function fanfare(){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime;
+  [[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64]].forEach(([f,d])=>{ tone(a,"square",f,null,t+d,d>.5?.5:.16,.07); tone(a,"triangle",f/2,null,t+d,.2,.08); }); }
+function sparkle(){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime;
+  for(let i=0;i<9;i++) tone(a,"sine",1800+Math.random()*2200,null,t+i*.05,.25,.05); }
+
+/* ---------- passport + badges (kept on this device; merged, never overwritten, by a restore) ---------- */
+let passport={years:{},jumps:0,badges:{},secrets:{},capsules:{},missions:0,magic:{},last:[],bdayJump:false};
+async function savePassport(){ try{ await store.setKV("passport",passport); }catch(e){} }
+function mergePassport(a,b){
+  if(!b||typeof b!=="object") return a;
+  const u=(x,y)=>({...(y||{}),...(x||{})});
+  return {years:u(a.years,b.years),jumps:Math.max(a.jumps||0,b.jumps||0),badges:u(a.badges,b.badges),secrets:u(a.secrets,b.secrets),
+    capsules:u(a.capsules,b.capsules),missions:Math.max(a.missions||0,b.missions||0),magic:u(a.magic,b.magic),last:a.last||[],bdayJump:!!(a.bdayJump||b.bdayJump)};
+}
+const visited=y=>!!passport.years[y];
+const anyVisited=(lo,hi)=>Object.keys(passport.years).some(k=>+k>=lo&&+k<=hi);
+const BADGES=[
+  ["first","🚀","First Jump","Take your first time jump",p=>p.jumps>=1],
+  ["jumps10","🔟","Frequent Flyer","Make 10 time jumps",p=>p.jumps>=10],
+  ["jumps50","🏅","Time Pilot","Make 50 time jumps",p=>p.jumps>=50],
+  ["jumps100","👑","Master of Time","Make 100 time jumps",p=>p.jumps>=100],
+  ["born","👶","Where It Began","Visit the year you were born",()=>{ const b=birthYear(); return !!b&&visited(b); }],
+  ["bttf","⚡","Great Scott!","Visit 1955, 1985 and 2015",()=>visited(1955)&&visited(1985)&&visited(2015)],
+  ["moon","🌕","One Small Step","Visit 1969",()=>visited(1969)],
+  ["old","🎩","Old Timer","Visit a year before 1930",()=>anyVisited(MIN_YEAR,1929)],
+  ["future","🔮","Future Traveler","Visit the future",()=>anyVisited(THIS_YEAR+1,MAX_YEAR)],
+  ["y3000","🌌","Edge of Time","Reach the year 3000",()=>visited(3000)],
+  ["decades","🗺️","Decade Explorer","Visit every decade from the 1950s to the 2020s",()=>{ for(let d=1950;d<=2020;d+=10) if(!anyVisited(d,d+9)) return false; return true; }],
+  ["eras","🏆","Every Era","Visit every era, from 1900 to 3000",()=>ERAS.every(e=>anyVisited(e.from,e.to))],
+  ["magic5","✨","Magic Finder","Find 5 magic years on the dial",p=>Object.keys(p.magic).length>=5],
+  ["mission1","🎯","Mission Accomplished","Complete a mission",p=>p.missions>=1],
+  ["mission10","🕵️","Time Detective","Complete 10 missions",p=>p.missions>=10],
+  ["secret","🤫","Secret Agent","Find a secret message",p=>Object.keys(p.secrets).length>=1],
+  ["capsule","🎁","Capsule Opener","Open a time capsule",p=>Object.keys(p.capsules).length>=1],
+  ["bday","🎂","Birthday Jump","Time travel on your birthday",p=>!!p.bdayJump],
+];
+function checkBadges(){ const out=[]; for(const b of BADGES){ if(!passport.badges[b[0]] && b[4](passport)){ passport.badges[b[0]]=todayISO(); out.push(b); } } return out; }
+function badgeWords(list){ return list.length ? (list.length===1?` You earned a new badge: ${list[0][2]}!`:` You earned ${list.length} new badges!`) : ""; }
+function celebrateBadges(list){
+  if(!list.length) return;
+  lightShow("rainbow",5000); setTimeout(fanfare,600);
+  list.forEach((b,i)=>setTimeout(()=>toast(`🏅 New badge: ${b[1]} ${b[2]}`),i*2600+400));
+}
+// one passport stamp per era block: the decades 1900-2029, then the future eras
+function stampList(){
+  const s=[]; for(let d=1900;d<=2020;d+=10) s.push({lo:d,hi:d+9,label:`${d}s`,emoji:eraOf(d).emoji});
+  for(const e of ERAS.filter(e=>e.future)) s.push({lo:e.from,hi:e.to,label:e.name.replace(/^the /,""),emoji:e.emoji,fut:true});
+  return s;
+}
+function openPassport(){
+  stopAll(); const nm=state.config.name, yrs=Object.keys(passport.years).length, got=BADGES.filter(b=>passport.badges[b[0]]).length;
+  const R=rng(7);
+  $("#ppBody").innerHTML=`<h2>🛂 ${nm?esc(nm)+"'s":"My"} Time Passport</h2>
+    <div class="pp-stats"><div><b>${passport.jumps}</b>jumps</div><div><b>${yrs}</b>years visited</div><div><b>${got}/${BADGES.length}</b>badges</div><div><b>${passport.missions}</b>missions</div></div>
+    <h3>Stamps</h3><div class="pp-stamps">${stampList().map(st=>{ const n=Object.keys(passport.years).filter(k=>+k>=st.lo&&+k<=st.hi).length;
+      return `<div class="pp-stamp ${n?"on":""} ${st.fut?"fut":""}" style="--r:${(R()*16-8).toFixed(0)}deg"><span>${st.emoji}</span><b>${esc(st.label)}</b><i>${n?`${n} year${n>1?"s":""}`:"not yet"}</i></div>`; }).join("")}</div>
+    <h3>Badges</h3><div class="pp-badges">${BADGES.map(b=>passport.badges[b[0]]
+      ? `<div class="pp-badge on"><span>${b[1]}</span><b>${esc(b[2])}</b><i>${esc(b[3])}</i></div>`
+      : `<div class="pp-badge"><span>❔</span><b>???</b><i>${esc(b[3])}</i></div>`).join("")}</div>`;
+  $("#ppModal").classList.add("on");
+}
+function closePassport(){ $("#ppModal").classList.remove("on"); }
+$("#ppBtn").onclick=openPassport; $("#ppClose").onclick=closePassport;
+$("#ppModal").addEventListener("click",e=>{ if(e.target.id==="ppModal") closePassport(); });
+
+/* ---------- magic years: the dial settles on a special year ---------- */
+const MAGIC_BUILTIN={1900:"The beginning of the time stream!",1955:"Great Scott! Nineteen fifty-five!",1969:"One small step! The year people first walked on the Moon.",
+  1985:"Nineteen eighty-five! The year a famous time machine first hit the road.",2015:"Twenty fifteen! Where are the hoverboards?",3000:"The year three thousand. The very edge of time!"};
+function magicYears(){
+  if(state.config.xMagic===false) return {};
+  const m={...MAGIC_BUILTIN}, by=birthYear(); if(by) m[by]="The year you were born! Where your story begins.";
+  for(const line of String(state.config.magicYears||"").split(/\n/)){ const x=line.match(/^\s*(\d{4})\s*[:=\-–—]\s*(.+?)\s*$/); if(x && +x[1]>=MIN_YEAR && +x[1]<=MAX_YEAR) m[+x[1]]=x[2]; }
+  return m;
+}
+let dialT=null, lastDialY=null, dialReady=false; const magicSeen={};
+function dialWatch(y){ if(y===lastDialY) return; lastDialY=y; clearTimeout(dialT); if(dialReady) dialT=setTimeout(()=>magicCheck(y),750); }
+function magicCheck(y){
+  if(traveling || document.body.classList.contains("arrived") || anyModalOpen() || state.year!==y) return;
+  const t=magicYears()[y]; if(!t) return;
+  if(magicSeen[y] && Date.now()-magicSeen[y]<60000) return; magicSeen[y]=Date.now();
+  sparkle(); lightShow("flash",2200); buzz([60,60,60]);
+  const c=$("#console"); c.classList.remove("magic"); void c.offsetWidth; c.classList.add("magic"); setTimeout(()=>c.classList.remove("magic"),2400);
+  toast("✨ "+t); if(state.sound) runQueue([{tts:t}]);
+  passport.magic[y]=1; const nb=checkBadges(); savePassport(); celebrateBadges(nb);
+}
+
+/* ---------- missions: a riddle; dial the answer and launch ---------- */
+let mission=null;
+const decadeName=y=>`${Math.floor(y/10)*10}s`;
+function missionPool(){
+  const pool=[], by=birthYear();
+  if(by) pool.push({id:"born",text:"Travel to the year you were born!",answer:by,hint:`You are ${THIS_YEAR-by} years old now.`});
+  for(const e of ERAS) for(const f of e.facts) if(f[3] && f[2].includes(String(f[3]))) pool.push({id:"f-"+safeName(f[1]),text:"Find the year: "+f[2].split(String(f[3])).join("____"),answer:f[3],hint:`It's in the ${decadeName(f[3])}.`});
+  const seen=new Set();
+  for(const m of kidMems()) if(!isSealed(m) && !isSecret(m) && !seen.has(m.title)){ seen.add(m.title); const y=+m.date.slice(0,4);
+    pool.push({id:"m-"+m.id,text:`Go to the year of the memory “${m.title}”!`,answer:y,hint: by&&y>=by?`You were ${y-by} years old.`:`It's in the ${decadeName(y)}.`}); }
+  return pool;
+}
+function startMission(){
+  const pool=missionPool(), fresh=pool.filter(p=>!passport.last.includes(p.id)), from=fresh.length?fresh:pool;
+  mission={...from[Math.floor(Math.random()*from.length)], wrong:0};
+  passport.last=[mission.id,...passport.last].slice(0,15); savePassport();
+  updateMissionBar(); lightShow("flash",1500); fanfare();
+  if(state.sound) runQueue([{tts:"New mission! "+mission.text.replace("____","blank")}]);
+}
+function updateMissionBar(){
+  const b=$("#missionBar"); if(!mission){ b.hidden=true; b.innerHTML=""; return; }
+  b.hidden=false;
+  b.innerHTML=`<span class="mb-t">🎯 <b>MISSION</b> ${esc(mission.text)}</span><button id="mbHint">💡 Hint</button><button id="mbHear" aria-label="Hear the mission again">🔊</button><button id="mbX" aria-label="Stop this mission">✕</button>`;
+  $("#mbHint").onclick=()=>{ toast("💡 "+mission.hint); if(state.sound) runQueue([{tts:mission.hint}]); };
+  $("#mbHear").onclick=()=>{ if(state.sound) runQueue([{tts:mission.text.replace("____","blank")}]); };
+  $("#mbX").onclick=()=>{ mission=null; updateMissionBar(); };
+}
+function checkMission(y){
+  if(!mission) return null;
+  if(y===mission.answer){ const m=mission; mission=null; passport.missions++; return {done:true,text:`Mission complete! You found ${y}!`}; }
+  mission.wrong++;
+  const dir=mission.answer>y?"Go later in time.":"Go earlier in time.";
+  const text = mission.wrong===1 ? `Mission check: not quite. ${mission.hint}` : mission.wrong===2 ? `Still not it. ${dir}` : `The answer is ${mission.answer}. Jump there to finish the mission!`;
+  return {done:false,text};
+}
+$("#missionBtn").onclick=startMission;
+
+/* ---------- time capsules ---------- */
+function capsuleTap(m,tile){
+  const d=parseDate(m.opens), days=Math.ceil((d-parseDate(todayISO()))/864e5);
+  tile.classList.remove("shake"); void tile.offsetWidth; tile.classList.add("shake");
+  failSound(); buzz([80,60,80]);
+  const when=`${MONTHS[d.getMonth()]} ${ordinal(d.getDate())}, ${d.getFullYear()}`;
+  toast(`🔒 Sealed until ${MONTHS[d.getMonth()].slice(0,3)} ${d.getDate()}, ${d.getFullYear()} · ${days.toLocaleString()} day${days>1?"s":""} to go`);
+  if(state.sound) runQueue([{tts:`This time capsule is sealed until ${when}. Only ${days.toLocaleString()} more day${days>1?"s":""} to go!`}]);
+}
+async function capsuleOpen(m){   // first look at a capsule whose date has come
+  passport.capsules[m.id]=todayISO(); const nb=checkBadges(); savePassport();
+  lightShow("rainbow",7000); fanfare(); setTimeout(fanfare,700); buzz([100,80,100,80,300]);
+  toast("🎁 A time capsule has opened!");
+  if(state.sound) await runQueue([{tts:`A time capsule has opened! It was sealed by ${narratorName()}, waiting just for you.${badgeWords(nb)}`}]);
+  celebrateBadges(nb);
+}
+function newlyOpenCapsules(){ return state.memories.filter(m=>m.opens && !isSealed(m) && !isSecret(m) && !passport.capsules[m.id]); }
+
+/* ---------- secret messages: lever down + the right year ---------- */
+let secretSpin=null;
+function stopSecretSpin(){ if(secretSpin){ clearInterval(secretSpin); secretSpin=null; Engine.send("ARRIVED"); } }
+async function revealSecrets(y,secrets,pre,nb){
+  toast("🤫 SECRET MESSAGE FOUND!"); secretSting(); setTimeout(secretSting,500); buzz([60,60,60,60,200]);
+  Engine.send("TRAVEL"); clearInterval(secretSpin); secretSpin=setInterval(()=>Engine.send("TRAVEL"),2500);
+  setTimeout(()=>{ if(secretSpin && !$("#viewer").classList.contains("on")) stopSecretSpin(); },90000);
+  if(state.sound) await runQueue([{tts:"Secret message found!"}]);
+  if(pre) toast("🎯 "+pre);
+  celebrateBadges(nb);
+  openViewer(secrets,0);
+}
+
+/* ---------- after every landing ---------- */
+let factIx=-1;
+function afterArrival(y,fromEngine){
+  factIx=-1;
+  const special=engineTravelEnd(y,fromEngine), bday=isBirthday();
+  passport.jumps++; if(!passport.years[y]) passport.years[y]=todayISO(); if(bday) passport.bdayJump=true;
+  const mres=checkMission(y); updateMissionBar();
+  const secrets = secretModeOn() ? state.memories.filter(m=>isSecret(m) && +m.date.slice(0,4)===y && !isSealed(m)) : [];
+  secrets.forEach(m=>{ if(!passport.secrets[m.id]) passport.secrets[m.id]=todayISO(); });
+  const nb=checkBadges(); savePassport();
+  if(mres && mres.done){ lightShow("flash",2500); setTimeout(fanfare,300); toast("🎯 Mission complete!"); }
+  else if(mres) toast("🎯 "+mres.text);
+  if(special){ celebrateBadges(nb); return; }
+  if(secrets.length){ revealSecrets(y,secrets,mres?mres.text:"",nb); return; }
+  let pre=mres?mres.text:"";
+  if(bday && y===birthYear()){ pre+=` Happy birthday! Welcome back to the year it all began.`; lightShow("rainbow",9000); setTimeout(fanfare,400); }
+  announceArrival(y,pre,badgeWords(nb)); celebrateBadges(nb);
+}
+
+/* ---------- the toy's controls after landing: valve = next, abort = home ---------- */
+let lastVent=0;
+function toyNext(){
+  if(traveling || anyModalOpen()) return;
+  const now=Date.now(); if(now-lastVent<700) return; lastVent=now;
+  if($("#viewer").classList.contains("on")){
+    const items=$("#vMedia").querySelectorAll("img,video"), cur=[...items].findIndex(e=>e.classList.contains("cur"));
+    if(items.length>1 && cur<items.length-1){ photo(1); return; }
+    if(vIdx<vList.length-1){ $("#vNext").click(); return; }
+    closeViewer(); return;
+  }
+  if(!document.body.classList.contains("arrived")) return;
+  const tile=[...document.querySelectorAll("#arrival [data-tile]")].find(t=>!t.classList.contains("sealed")); if(tile){ tile.click(); return; }
+  const facts=[...document.querySelectorAll("#arrival [data-fact]")];
+  if(facts.length){ factIx=(factIx+1)%facts.length; facts[factIx].scrollIntoView({behavior:"smooth",block:"center"}); facts[factIx].click(); }
+}
+function toyHome(){
+  if(anyModalOpen()) return;
+  let did=false;
+  if($("#lightbox").classList.contains("on")){ $("#lightbox button").click(); did=true; }
+  if($("#viewer").classList.contains("on")){ closeViewer(); did=true; }
+  if($("#today").classList.contains("on")){ $("#tdClose").click(); did=true; }
+  if($("#ppModal").classList.contains("on")){ closePassport(); did=true; }
+  const b=$("#backBtn"); if(b){ b.click(); did=true; }
+  if(did){ leverClick(); toast("🏠 Home"); }
+}
+
+/* ---------- cranking coach ---------- */
+let coachHalf=false, coachStallT=null, coachStalled=false;
+function coachSay(t){ if(!state.sound || state.config.xCoach===false || traveling || $("#viewer").classList.contains("on") || anyModalOpen()) return; runQueue([{tts:t}]); }
+function coachCharge(c,was){
+  if(c<=5){ coachHalf=false; coachStalled=false; }
+  if(was<50 && c>=50 && c<100 && !coachHalf){ coachHalf=true; coachSay("Power at fifty percent. Keep cranking!"); }
+  if(c>was){ clearTimeout(coachStallT); if(c>15 && c<100 && !coachStalled) coachStallT=setTimeout(()=>{ if(!Engine.ready && Engine.charge>10 && Engine.charge<100){ coachStalled=true; coachSay("Don't stop now! Keep cranking!"); } },5000); }
+}
+function coachReady(){ clearTimeout(coachStallT); setTimeout(()=>coachSay("Full power! Throw the switch!"),1000); }
+
+/* ---------- birthday mode ---------- */
+async function birthdayHello(){
+  if(!isBirthday()) return;
+  const k="bday-"+todayISO(); if(await store.getKV("bdayHello")===k) return; await store.setKV("bdayHello",k);
+  const by=birthYear(), age=by?THIS_YEAR-by:0, nm=state.config.name||"time traveler";
+  lightShow("rainbow",15000); setTimeout(fanfare,500); buzz([100,80,100,80,100]);
+  toast(`🎂 Happy birthday, ${nm}!`);
+  if(state.sound) setTimeout(()=>runQueue([{tts:`Happy ${age>0?ordinal(age)+" ":""}birthday, ${nm}! The Temporal Engine is celebrating with you!`}]),1800);
+}
+
+/* ---------- idle: the engine calls him back (8 am to 8 pm, at most 3 times in a row) ---------- */
+let lastAct=Date.now(), beats=0;
+const IDLE_MS=10*60000;
+["pointerdown","keydown"].forEach(ev=>addEventListener(ev,()=>{ lastAct=Date.now(); beats=0; },true));
+function idleTick(){
+  if(state.config.xIdle===false || Engine.state!=="connected" || traveling || anyModalOpen()) return;
+  const h=new Date().getHours(); if(h<8 || h>=20) return;
+  if(Date.now()-lastAct<IDLE_MS || beats>=3) return;
+  beats++; lastAct=Date.now();
+  Engine.send("TRAVEL"); setTimeout(()=>Engine.send("ARRIVED"),3500);
+  if(state.sound && !qBusy) runQueue([{tts: beats===1 ? "Temporal Engine standing by." : `${state.config.name||"Time traveler"}, the time machine is ready when you are.`}]);
+}
+setInterval(idleTick,30000);
+
+/* ---------- screen rotation (app only; this device's own setting) ---------- */
+function applyRotation(v){ if(IS_APP && TMApp.setOrientation) try{ TMApp.setOrientation(v||"auto"); }catch(e){} }
+$("#sRotate").onchange=e=>{ store.setKV("rotation",e.target.value); applyRotation(e.target.value); };
+
 /* ---------- grown-up PIN lock ---------- */
 let unlocked=false, lockTimer=null, pinEntry="", pinFails=0, pinBlockedUntil=0, pinThen=null;
 async function hashPin(pin){
@@ -2625,6 +2958,7 @@ function applyLock(){
   document.body.classList.toggle("locked",locked);
   $("#lockBtn").textContent = !hasPin() ? "🔓 Set PIN" : unlocked ? "🔓 Lock" : "🔒";
   $("#lockBtn").title = !hasPin() ? "No PIN yet: anyone can edit" : unlocked ? "Tap to lock editing" : "Grown-ups: tap to unlock editing";
+  renderConsole();   // year ticks: secret memories only show for grown-ups
   if(state.arrivedYear!=null && !$("#viewer").classList.contains("on")) renderArrival();
   if($("#today").classList.contains("on") && $("#tdPlay").dataset.playing!=="1") renderToday();
 }
@@ -2676,11 +3010,15 @@ renderAll();
     const mu=await store.getKV("music"); if(typeof mu==="boolean") state.music=mu; musicSync();
     state.memories=(await store.allMemories()).filter(m=>m && /^\d{4}-\d\d-\d\d$/.test(m.date||""));
     const fp=await store.getKV("factPhotos"); if(fp && typeof fp==="object") state.factPhotos=fp;
+    const pp=await store.getKV("passport"); if(pp && typeof pp==="object") passport=mergePassport(passport,pp);
   }catch(e){ $("#status").textContent="⚠ Couldn't open saved memories."; }
   try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
   renderAll(); applyLock(); updateBackupInfo(); setTimeout(autoBackupCheck,6000);
   if(IS_APP){ const eo=await store.getKV("engineOn"); $("#sEngineOn").checked=!!eo; if(eo) engineEnabled(true); }
   updateEngineBadge();
+  if(IS_APP){ const ro=(await store.getKV("rotation"))||"auto"; $("#sRotate").value=ro; applyRotation(ro); }
+  setTimeout(()=>{ lastDialY=state.year; dialReady=true; },1500);
+  const nc=newlyOpenCapsules(); if(nc.length && !unlocked) setTimeout(()=>toast(`🎁 A time capsule has opened! Travel to ${nc[0].date.slice(0,4)} to open it.`),2500);
 })();
 })();
 </script>
