@@ -275,11 +275,14 @@ label.chk input{width:22px;height:22px}
 .lp-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;font-size:30px;border-radius:12px;cursor:pointer}
 .lp-b b{font-size:14px;letter-spacing:.5px}
 .lp-b.on{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 22px var(--neon)}
-.lp-grid #lpTubes{background:linear-gradient(180deg,#ff8a2a,#c2410c)}
 .lp-show{grid-column:1/-1;flex-direction:row;justify-content:center;font-size:20px;font-weight:900;padding:16px}
 .lp-show.on{animation:engo .7s ease-in-out infinite}
 #engineBadge .eb-lights{font-size:13px;font-weight:900;color:inherit;background:rgba(255,255,255,.12);border-radius:8px;padding:2px 8px}
-@media (max-height:500px) and (orientation:landscape){ .lp-grid{grid-template-columns:repeat(7,1fr)} .lp-show{grid-column:auto;flex-direction:column;font-size:14px} .lp-b{padding:10px 4px;font-size:24px} }
+@media (max-height:500px) and (orientation:landscape){ .lp-grid{grid-template-columns:repeat(6,1fr)} .lp-show{grid-column:auto;flex-direction:column;font-size:14px} .lp-b{padding:10px 4px;font-size:24px} }
+header h1{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cal-fix{background:rgba(255,201,40,.1);border:1px solid rgba(255,201,40,.45);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.4}
+.cal-fix ol{margin:6px 0 6px 18px;padding:0}
+#sEngTest{margin-top:8px;width:100%}
 .cal-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 .cal-row b{font-size:18px;letter-spacing:2px}
 .cal-row input#calYear{width:90px;font-size:18px;letter-spacing:3px;text-align:center}
@@ -678,13 +681,21 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     <div class="note">Links the brass console (ESP32) over Bluetooth. Bluetooth is a short-range radio between the engine and this device, not the internet.</div>
     <label class="chk"><input type="checkbox" id="sEngineOn"> Link to the Temporal Engine</label>
     <div class="note">Status: <b id="sEngineState">Not linked</b></div>
-    <label>🎯 Drum calibration <span class="note" id="calState">Not calibrated</span></label>
-    <div class="note">If the year in the app doesn't match the numbers on the drums: set the drums to any year, type the year the <b>drums show</b>, and tap Match. Saved on this phone right away.</div>
+    <label>🎯 Drums in step? <span class="note" id="calState">Not calibrated</span></label>
     <div class="cal-row">Toy says <b id="calRaw">—</b> → app shows <b id="calShown">—</b></div>
+    <div class="note" id="calBootNote" hidden>When it last switched on, the toy said <b id="calBoot">—</b>.</div>
+    <div class="cal-fix"><b>⭐ Best fix: put the toy back in step.</b> The toy can only light its back tubes when it launches by itself, and it only does that when its count matches the drums.
+      <ol><li>With the toy <b>on</b>, read the number next to <b>Toy says</b>.</li>
+      <li>Switch the toy <b>off</b> and turn the drums to show <b>exactly that number</b>.</li>
+      <li>Switch it <b>on</b>, wait for "Engine linked", then turn one drum a click forward and back.</li>
+      <li>If <b>Toy says</b> now matches the drums, tap <b>Reset</b> below. Done.</li></ol>
+      If right after switching on the toy says a <b>different</b> number (shown above), that's the year your toy always starts at: switch it off, set the drums to that year, switch it on.</div>
+    <div class="note"><b>Backup (calibration):</b> if you can't re-sync right now, set the drums to any year, type the year the <b>drums show</b>, and tap Match. Jumps will work, but the toy won't launch by itself, so <b>no back tubes</b>.</div>
     <div class="cal-row"><input id="calYear" inputmode="numeric" maxlength="4" placeholder="1985" aria-label="Year the drums show"><button type="button" class="btn brick b-green press" id="calMatch">Match</button><button type="button" class="btn brick b-gray press" id="calReset">Reset</button></div>
     <div class="cal-row cal-rev">Drum counts backwards:
       <label><input type="checkbox" class="calRev" data-i="0"> 1st</label><label><input type="checkbox" class="calRev" data-i="1"> 2nd</label>
       <label><input type="checkbox" class="calRev" data-i="2"> 3rd</label><label><input type="checkbox" class="calRev" data-i="3"> 4th</label></div>
+    <button type="button" class="btn brick b-blue press" id="sEngTest">🧪 Open the engine test panel (message log)</button>
     <label for="sRotate">📱 Screen rotation (this phone)</label>
     <select id="sRotate">
       <option value="auto">Follow the phone's rotation setting</option>
@@ -781,7 +792,6 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     <button type="button" class="lp-b brick b-green press" data-light="auto" data-say="✨ Normal lights">✨<b>Normal</b></button>
     <button type="button" class="lp-b brick b-gray press" data-light="off" data-say="🌑 Lights off">🌑<b>Off</b></button>
     <button type="button" class="lp-b brick b-red press" id="lpSpin">🌀<b>Warp spin</b></button>
-    <button type="button" class="lp-b brick b-orange press" id="lpTubes">🔥<b>Tubes glow</b></button>
     <button type="button" class="lp-b lp-show brick b-yellow press" id="lpShow">🎆 Light show!</button>
   </div>
 </div></div>
@@ -2365,7 +2375,7 @@ window.tmNative=msg=>{
   else if(msg.type==="toast"){ toast(msg.message); }
   else if(msg.type==="engine"){ engineLine(String(msg.line||"")); }
   else if(msg.type==="engineState"){ const was=Engine.state; Engine.state=msg.state;
-    if(msg.state==="connected" && was!=="connected"){ Engine.addLog("linked to TemporalEngine7"); Engine.send("STATUS"); toast("⚙️ Temporal Engine linked. Turn the phone volume up: the engine has no speaker!"); setTimeout(birthdayHello,2500); }
+    if(msg.state==="connected" && was!=="connected"){ Engine.bootPending=true; Engine.addLog("linked to TemporalEngine7"); Engine.send("STATUS"); toast("⚙️ Temporal Engine linked. Turn the phone volume up: the engine has no speaker!"); setTimeout(birthdayHello,2500); }
     if(msg.state!=="connected" && was==="connected"){ Engine.addLog("link lost, reconnecting"); Engine.ready=false; }
     updateEngineBadge(); }
 };
@@ -2605,7 +2615,8 @@ function updateCalUI(){
   r.textContent = Engine.rawDial==null ? "—" : String(Engine.rawDial).padStart(4,"0");
   s.textContent = Engine.dial==null ? "—" : String(Engine.dial).padStart(4,"0");
   document.querySelectorAll(".calRev").forEach(c=>c.checked=drumCal.dir[+c.dataset.i]<0);
-  const st=$("#calState"); if(st) st.textContent = calActive() ? "Calibrated ✔" : "Not calibrated";
+  const st=$("#calState"); if(st) st.textContent = calActive() ? "⚠️ Out of step: using calibration (no back tubes)" : "In step ✔";
+  const bn=$("#calBootNote"); if(bn && Engine.bootYear!=null){ bn.hidden=false; $("#calBoot").textContent=String(Engine.bootYear).padStart(4,"0"); }
 }
 async function saveCal(){ try{ await store.setKV("drumCal",drumCal); }catch(e){} }
 function applyCalToDial(){
@@ -2666,30 +2677,20 @@ function updateChargeBar(){
   cbLast=c;
 }
 let lightsBase="auto", lightPlay=null;      // lightsBase = the look Eli picked; lightPlay = a running light show
-function setLights(mode){ stopLightPlay(true); tubesHold=false; tubesOn=false; lightsBase=mode; Engine.send("LIGHTS:"+mode); markLights(); }
-function markLights(){ document.querySelectorAll("#lightsModal [data-light]").forEach(b=>b.classList.toggle("on",b.dataset.light===lightsBase && !lightPlay && !tubesOn));
-  const tb=$("#lpTubes"); if(tb){ tb.classList.toggle("on",tubesOn && !lightPlay); tb.querySelector("b").textContent=tubesOn?"Tubes off":"Tubes glow"; } const s=$("#lpShow"); if(s){ s.textContent=lightPlay?"⏹ Stop the show":"🎆 Light show!"; s.classList.toggle("on",!!lightPlay); } }
+function setLights(mode){ stopLightPlay(true); tubesHold=false; lightsBase=mode; Engine.send("LIGHTS:"+mode); markLights(); }
+function markLights(){ document.querySelectorAll("#lightsModal [data-light]").forEach(b=>b.classList.toggle("on",b.dataset.light===lightsBase && !lightPlay)); const s=$("#lpShow"); if(s){ s.textContent=lightPlay?"⏹ Stop the show":"🎆 Light show!"; s.classList.toggle("on",!!lightPlay); } }
 function openLights(){
   if(!Engine.linked()){ toast("Link the Temporal Engine first"); return; }
   $("#lightsModal").classList.add("on"); markLights();
 }
 function closeLights(){ $("#lightsModal").classList.remove("on"); }
-// the back tubes: the toy lights them when it LANDS (ARRIVED), so "travel" for a moment, then land.
-// Any LIGHTS message puts them out again, so they stay on until Eli picks another light.
-let tubesOn=false, tubeT=null;
-function tubesGlow(){
-  if(warpBusy()) return; stopLightPlay(true); clearTimeout(tubeT);
-  Engine.send("TRAVEL"); leverClick();
-  tubeT=setTimeout(()=>{ Engine.send("ARRIVED"); tubesHold=true; tubesOn=true; arrivalClank(); buzz([300]); markLights(); },450);
-}
-function tubesOff(){ clearTimeout(tubeT); tubesOn=false; tubesHold=false; Engine.send("LIGHTS:"+lightsBase); markLights(); }
 // warp spin without going anywhere: the toy spins its travel lights, then lands with a flash
 let spinT=null;
 function lightSpin(){
-  if(warpBusy()) return; stopLightPlay(true); tubesHold=false; tubesOn=false;
+  if(warpBusy()) return; stopLightPlay(true); tubesHold=false;
   launchSound(3); buzz([90,40,130,40,170,35,220,30,600]);
   Engine.send("TRAVEL"); clearInterval(spinT); let n=0;
-  spinT=setInterval(()=>{ if(++n<3) Engine.send("TRAVEL"); else { clearInterval(spinT); spinT=null; Engine.send("ARRIVED"); tubesHold=true; tubesOn=true; markLights(); arrivalClank(); buzz([500]); if(lightsBase!=="auto") setTimeout(()=>{ if(!warpBusy()) Engine.send("LIGHTS:"+lightsBase); },4000); } },2500);
+  spinT=setInterval(()=>{ if(++n<3) Engine.send("TRAVEL"); else { clearInterval(spinT); spinT=null; Engine.send("ARRIVED"); tubesHold=true; arrivalClank(); buzz([500]); if(lightsBase!=="auto") setTimeout(()=>{ if(!warpBusy()) Engine.send("LIGHTS:"+lightsBase); },4000); } },2500);
 }
 // a 20-second show with sound
 async function lightShowPlay(){
@@ -2697,23 +2698,22 @@ async function lightShowPlay(){
   if(warpBusy()) return; tubesHold=false;
   const my=lightPlay={}; markLights();
   const w=ms=>new Promise(r=>setTimeout(r,ms)), live=()=>lightPlay===my;
-  tubesOn=false;
   const steps=[
-    [0,    ()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); }],
-    [2600, ()=>{ Engine.send("LIGHTS:flash"); sparkle(); buzz([60,60,60,60,60]); }],
-    [4200, ()=>{ Engine.send("TRAVEL"); launchSound(3); buzz([90,40,130,40,170,35,220,30,700]); }],
-    [6700, ()=>Engine.send("TRAVEL")],
-    [8400, ()=>{ Engine.send("ARRIVED"); arrivalClank(); buzz([500]); }],            // tubes glow
-    [11900,()=>{ Engine.send("LIGHTS:rainbow"); secretSting(); }],                   // tubes out, rainbow
-    [13900,()=>{ Engine.send("LIGHTS:off"); steamHiss(); }],                         // blackout
-    [14900,()=>{ Engine.send("LIGHTS:flash"); sparkle(); }],
-    [16000,()=>{ Engine.send("TRAVEL"); launchSound(2.5); buzz([90,40,130,40,170,35,600]); }],
-    [18300,()=>{ Engine.send("ARRIVED"); arrivalClank(); fanfare(); setTimeout(fanfare,700); buzz([100,80,100,80,400]); }],   // finale: tubes glow
-    [21000,()=>{}],
+    [0,   ()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); }],
+    [2600,()=>{ Engine.send("LIGHTS:flash"); sparkle(); buzz([60,60,60,60,60]); }],
+    [4200,()=>{ Engine.send("TRAVEL"); launchSound(3); buzz([90,40,130,40,170,35,220,30,700]); }],
+    [6700,()=>Engine.send("TRAVEL")],
+    [8600,()=>{ Engine.send("ARRIVED"); arrivalClank(); buzz([500]); }],
+    [10400,()=>{ Engine.send("LIGHTS:rainbow"); secretSting(); }],
+    [12400,()=>{ Engine.send("LIGHTS:off"); steamHiss(); }],
+    [13400,()=>{ Engine.send("LIGHTS:flash"); sparkle(); }],
+    [14400,()=>{ Engine.send("LIGHTS:off"); }],
+    [15000,()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); setTimeout(fanfare,700); buzz([100,80,100,80,300]); }],
+    [19500,()=>{}],
   ];
   let t=0;
   for(const [at,fn] of steps){ await w(at-t); t=at; if(!live()) return; try{ fn(); }catch(e){} }
-  lightPlay=null; tubesOn=true; tubesHold=true; markLights();   // leave the tubes glowing after the finale
+  stopLightPlay();
 }
 function stopLightPlay(quiet){
   const was=!!lightPlay; lightPlay=null;
@@ -2724,7 +2724,6 @@ $("#lightsModal").addEventListener("click",e=>{
   if(e.target.id==="lightsModal"||e.target.closest("#lpClose")){ closeLights(); return; }
   const b=e.target.closest("[data-light]"); if(b){ setLights(b.dataset.light); toast(b.dataset.say); return; }
   if(e.target.closest("#lpSpin")){ lightSpin(); return; }
-  if(e.target.closest("#lpTubes")){ tubesOn ? tubesOff() : tubesGlow(); return; }
   if(e.target.closest("#lpShow")){ lightShowPlay(); return; }
 });
 const LIGHT_MODES=["rainbow","flash","off","auto"]; let lightIx=-1;
@@ -2736,7 +2735,8 @@ function engineLine(line, fake){
   line=String(line||"").trim(); if(!line) return;
   Engine.addLog((fake?"← (test) ":"← ")+line); lastAct=Date.now(); beats=0;
   const i=line.indexOf(":"), k=(i<0?line:line.slice(0,i)).toUpperCase(), v=i<0?"":line.slice(i+1).trim();
-  if(k==="YEAR"){ const raw=parseInt(v,10); if(isNaN(raw)) return; if(!traveling) tubesHold=false; Engine.rawDial=raw; const y=mapYear(raw); Engine.dial=y; updateCalUI();
+  if(k==="YEAR"){ const raw=parseInt(v,10); if(isNaN(raw)) return;
+    if(Engine.bootPending){ Engine.bootPending=false; Engine.bootYear=raw; store.setKV("toyBootYear",raw); } if(!traveling) tubesHold=false; Engine.rawDial=raw; const y=mapYear(raw); Engine.dial=y; updateCalUI();
     if(traveling && Date.now()-travelStartedAt>10000) traveling=false;   // never let a stuck jump freeze the dial
     if(y<MIN_YEAR||y>MAX_YEAR) $("#age").textContent=`⚠️ ${String(y).padStart(4,"0")} is outside the time machine (${MIN_YEAR}–${MAX_YEAR})`;
     else if(!traveling){ if(document.body.classList.contains("arrived") && !$("#viewer").classList.contains("on") && !anyModalOpen()){ const bb=$("#backBtn"); if(bb){ stopAll(); bb.click(); } } state.year=y; renderConsole(); beep(); }
@@ -2752,7 +2752,9 @@ function engineLine(line, fake){
     let y=mapYear(raw); if(!validApp(y) && validApp(raw)) y=raw; engineLaunch(y); }
   else if(k==="FIZZLE"){
     // calibrated: the toy refuses years outside 1900-3000 by ITS count; if it's fully charged and the real year is fine, launch anyway
-    if(calActive() && Engine.charge>=99 && Engine.rawDial!=null && !validToy(Engine.rawDial) && validApp(Engine.dial)) engineLaunch(Engine.dial);
+    if(calActive() && Engine.charge>=99 && Engine.rawDial!=null && !validToy(Engine.rawDial) && validApp(Engine.dial)){
+      engineLaunch(Engine.dial); Engine.addLog("toy refused (its count "+String(Engine.rawDial).padStart(4,"0")+" is out of step): app launched instead, no back tubes");
+      if(unlocked) setTimeout(()=>toast("⚠️ The toy's drum count is out of step, so it couldn't launch itself (no back tubes). Re-sync it in ⚙︎ setup."),3600); }
     else fizzle(); }
   else if(k==="ABORT"){ if(traveling){ buzz(BUZZ.fail); warpAbort=true; } else toyHome(); }
   else if(k==="VENT"){ steamHiss(); toyNext(); }
@@ -2878,11 +2880,13 @@ document.querySelectorAll(".calRev").forEach(c=>c.onchange=()=>{
   const start=()=>{ lp=setTimeout(()=>{ lp=null; if(!unlocked){ toast("Unlock with the PIN to open the engine test panel"); return; } openEngineTest(); },800); };
   const cancel=()=>{ if(lp){ clearTimeout(lp); lp=null; } };
   t.addEventListener("pointerdown",start); ["pointerup","pointerleave","pointercancel"].forEach(ev=>t.addEventListener(ev,cancel));
-  t.addEventListener("contextmenu",e=>e.preventDefault());
+  // Android turns a long press into "select text" (which cancels the timer) and fires contextmenu instead: open from that too
+  t.addEventListener("contextmenu",e=>{ e.preventDefault(); cancel(); if(!unlocked){ toast("Unlock with the PIN to open the engine test panel"); return; } openEngineTest(); });
 })();
 function openEngineTest(){
   Engine.test=true; $("#engTest").classList.add("on"); Engine.addLog("test panel opened"); updateEngineBadge();
 }
+$("#sEngTest").onclick=()=>{ closeSettings(); openEngineTest(); };
 $("#etClose").onclick=()=>{ $("#engTest").classList.remove("on"); Engine.test=false; updateEngineBadge(); };
 $("#engTest").addEventListener("click",e=>{
   const f=e.target.closest("[data-fake]"), s=e.target.closest("[data-send]");
@@ -3235,6 +3239,7 @@ renderAll();
   }catch(e){ $("#status").textContent="⚠ Couldn't open saved memories."; }
   try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
   renderAll(); applyLock(); updateBackupInfo(); setTimeout(autoBackupCheck,6000);
+  { const by0=await store.getKV("toyBootYear"); if(by0!=null) Engine.bootYear=by0; }
   { const dc=await store.getKV("drumCal"); if(dc && Array.isArray(dc.off) && Array.isArray(dc.dir)) drumCal=dc; updateCalUI(); }
   if(IS_APP){ const eo=await store.getKV("engineOn"); $("#sEngineOn").checked=!!eo; if(eo) engineEnabled(true); }
   updateEngineBadge();
