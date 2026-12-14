@@ -1920,7 +1920,7 @@ function renderArrival(){
 }
 // back on the dial: show what the drums say, and ask the toy to confirm
 function backToDial(){
-  const a=$("#app"); if(a) a.scrollTop=0;
+  const a=$("#app"); if(a) a.scrollTop=0; tubesHold=false;
   if(Engine.linked()){ if(Engine.dial!=null && validApp(Engine.dial)){ state.year=Engine.dial; renderConsole(); } Engine.send("STATUS"); }
 }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden && Engine.state==="connected") Engine.send("STATUS"); });
@@ -2665,7 +2665,7 @@ function updateChargeBar(){
   cbLast=c;
 }
 let lightsBase="auto", lightPlay=null;      // lightsBase = the look Eli picked; lightPlay = a running light show
-function setLights(mode){ stopLightPlay(true); lightsBase=mode; Engine.send("LIGHTS:"+mode); markLights(); }
+function setLights(mode){ stopLightPlay(true); tubesHold=false; lightsBase=mode; Engine.send("LIGHTS:"+mode); markLights(); }
 function markLights(){ document.querySelectorAll("#lightsModal [data-light]").forEach(b=>b.classList.toggle("on",b.dataset.light===lightsBase && !lightPlay)); const s=$("#lpShow"); if(s){ s.textContent=lightPlay?"⏹ Stop the show":"🎆 Light show!"; s.classList.toggle("on",!!lightPlay); } }
 function openLights(){
   if(!Engine.linked()){ toast("Link the Temporal Engine first"); return; }
@@ -2675,15 +2675,15 @@ function closeLights(){ $("#lightsModal").classList.remove("on"); }
 // warp spin without going anywhere: the toy spins its travel lights, then lands with a flash
 let spinT=null;
 function lightSpin(){
-  if(warpBusy()) return; stopLightPlay(true);
+  if(warpBusy()) return; stopLightPlay(true); tubesHold=false;
   launchSound(3); buzz([90,40,130,40,170,35,220,30,600]);
   Engine.send("TRAVEL"); clearInterval(spinT); let n=0;
-  spinT=setInterval(()=>{ if(++n<3) Engine.send("TRAVEL"); else { clearInterval(spinT); spinT=null; Engine.send("ARRIVED"); arrivalClank(); buzz([500]); setTimeout(()=>Engine.send("LIGHTS:"+lightsBase),2500); } },2500);
+  spinT=setInterval(()=>{ if(++n<3) Engine.send("TRAVEL"); else { clearInterval(spinT); spinT=null; Engine.send("ARRIVED"); tubesHold=true; arrivalClank(); buzz([500]); if(lightsBase!=="auto") setTimeout(()=>{ if(!warpBusy()) Engine.send("LIGHTS:"+lightsBase); },4000); } },2500);
 }
 // a 20-second show with sound
 async function lightShowPlay(){
   if(lightPlay){ stopLightPlay(); return; }
-  if(warpBusy()) return;
+  if(warpBusy()) return; tubesHold=false;
   const my=lightPlay={}; markLights();
   const w=ms=>new Promise(r=>setTimeout(r,ms)), live=()=>lightPlay===my;
   const steps=[
@@ -2723,13 +2723,13 @@ function engineLine(line, fake){
   line=String(line||"").trim(); if(!line) return;
   Engine.addLog((fake?"← (test) ":"← ")+line); lastAct=Date.now(); beats=0;
   const i=line.indexOf(":"), k=(i<0?line:line.slice(0,i)).toUpperCase(), v=i<0?"":line.slice(i+1).trim();
-  if(k==="YEAR"){ const raw=parseInt(v,10); if(isNaN(raw)) return; Engine.rawDial=raw; const y=mapYear(raw); Engine.dial=y; updateCalUI();
+  if(k==="YEAR"){ const raw=parseInt(v,10); if(isNaN(raw)) return; if(!traveling) tubesHold=false; Engine.rawDial=raw; const y=mapYear(raw); Engine.dial=y; updateCalUI();
     if(traveling && Date.now()-travelStartedAt>10000) traveling=false;   // never let a stuck jump freeze the dial
     if(y<MIN_YEAR||y>MAX_YEAR) $("#age").textContent=`⚠️ ${String(y).padStart(4,"0")} is outside the time machine (${MIN_YEAR}–${MAX_YEAR})`;
     else if(!traveling){ if(document.body.classList.contains("arrived") && !$("#viewer").classList.contains("on") && !anyModalOpen()){ const bb=$("#backBtn"); if(bb){ stopAll(); bb.click(); } } state.year=y; renderConsole(); beep(); }
     updateEngineBadge(); }
   else if(k==="CHARGE"){ const c=Math.max(0,Math.min(100,parseInt(v,10)||0)), was=Engine.charge; Engine.charge=c;
-    if(c>was){ ratchet(); if(Math.floor(c/10)>Math.floor(was/10)) buzz(BUZZ.tick); }
+    if(c>was){ ratchet(); tubesHold=false; if(Math.floor(c/10)>Math.floor(was/10)) buzz(BUZZ.tick); }
     coachCharge(c,was);
     if(c>=100 && was<100 && !Engine.ready && isReady()){ steamWhistle(); coachReady(); }
     updateEngineBadge(); }
@@ -2774,7 +2774,7 @@ function engineTravelStart(target,fromEngine){
 function engineTravelEnd(target,fromEngine){
   clearInterval(travelPing); travelPing=null;
   if(!Engine.linked() && !fromEngine) return false;
-  Engine.send("ARRIVED"); arrivalClank();
+  Engine.send("ARRIVED"); tubesHold=true; arrivalClank();
   if(Engine.mode===1) setTimeout(steamHiss,500);
   if(Engine.mode===2 && target===3000){ secretFinale(); return true; }   // replaces the normal announcement
   return false;
@@ -2782,7 +2782,6 @@ function engineTravelEnd(target,fromEngine){
 function engineTravelCancel(){ clearInterval(travelPing); travelPing=null; try{ if(IS_APP && TMApp.vibrateStop) TMApp.vibrateStop(); else if(navigator.vibrate) navigator.vibrate(0); }catch(e){} }
 // secret mode + year 3000: the special sequence
 function secretFinale(){
-  Engine.send("LIGHTS:rainbow"); clearTimeout(lsT); lsT=setTimeout(()=>{ if(!warpBusy()) Engine.send("LIGHTS:"+lightsBase); },12000);
   secretSting(); setTimeout(secretSting,900);
   toast("🤫✨ SECRET: the end of the time stream! ✨");
   if(state.sound) setTimeout(()=>runQueue([{tts:"Secret mode unlocked! Great Scott! You have reached the year three thousand, the very edge of the time stream. No time traveler has ever gone this far."}]),1600);
@@ -2900,10 +2899,13 @@ let lsT=null;
 // a short light effect, then back to the lights Eli picked (normal unless he chose one). Never during a jump:
 // a LIGHTS message mid-warp can cancel the toy's own warp lights.
 function warpBusy(){ return traveling || !!travelPing; }
+// After ARRIVED the toy's tubes glow steady. ANY LIGHTS message would switch the toy back to idle and put them out,
+// so automatic light effects wait until Eli uses the toy again (turns a drum, cranks, or goes back to the dial).
+let tubesHold=false;
 function lightShow(mode,ms){
-  if(warpBusy() || lightPlay) return;
+  if(warpBusy() || lightPlay || tubesHold) return;
   Engine.send("LIGHTS:"+mode); clearTimeout(lsT);
-  lsT=setTimeout(()=>{ if(!warpBusy() && !lightPlay) Engine.send("LIGHTS:"+lightsBase); },ms||2500);
+  lsT=setTimeout(()=>{ if(!warpBusy() && !lightPlay && !tubesHold) Engine.send("LIGHTS:"+lightsBase); },ms||2500);
 }
 function fanfare(){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime;
   [[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64]].forEach(([f,d])=>{ tone(a,"square",f,null,t+d,d>.5?.5:.16,.07); tone(a,"triangle",f/2,null,t+d,.2,.08); }); }
