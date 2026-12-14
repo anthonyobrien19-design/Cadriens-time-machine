@@ -24,6 +24,9 @@ import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
 import android.os.VibratorManager;
 import android.os.Vibrator;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.os.Handler;
 import android.os.Looper;
@@ -125,6 +128,7 @@ public class MainActivity extends Activity {
 
         web = new WebView(this);
         setContentView(web);
+        applyFullscreen();
 
         WebSettings s = web.getSettings();
         s.setJavaScriptEnabled(true);
@@ -295,6 +299,34 @@ public class MainActivity extends Activity {
     protected void onPause() {
         super.onPause();
         web.onPause();
+    }
+
+    // ----- full screen: hide the status bar and the navigation buttons (swipe from an edge to see them briefly) -----
+    private volatile boolean fullscreen = true;
+
+    private void applyFullscreen() {
+        View decor = getWindow().getDecorView();
+        if (Build.VERSION.SDK_INT >= 30) {
+            getWindow().setDecorFitsSystemWindows(!fullscreen);
+            WindowInsetsController c = decor.getWindowInsetsController();
+            if (c != null) {
+                if (fullscreen) {
+                    c.hide(WindowInsets.Type.systemBars());
+                    c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+                } else c.show(WindowInsets.Type.systemBars());
+            }
+        } else {
+            decor.setSystemUiVisibility(fullscreen
+                    ? (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                       | View.SYSTEM_UI_FLAG_LAYOUT_STABLE | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN)
+                    : View.SYSTEM_UI_FLAG_VISIBLE);
+        }
+    }
+
+    @Override
+    public void onWindowFocusChanged(boolean hasFocus) {
+        super.onWindowFocusChanged(hasFocus);
+        if (hasFocus) applyFullscreen();     // dialogs (permissions, file picker) bring the bars back; hide them again
     }
 
     @Override
@@ -562,6 +594,9 @@ public class MainActivity extends Activity {
     private class Bridge {
         @JavascriptInterface
         public boolean isApp() { return true; }
+
+        @JavascriptInterface
+        public void setFullscreen(boolean on) { fullscreen = on; runOnUiThread(MainActivity.this::applyFullscreen); }
 
         // ----- backup folder -----
         @JavascriptInterface

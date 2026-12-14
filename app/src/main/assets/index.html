@@ -270,15 +270,32 @@ label.chk{display:flex!important;gap:10px;align-items:center;color:var(--text)!i
 label.chk input{width:22px;height:22px}
 #engineBadge{position:relative;z-index:3;margin:4px auto 0;width:max-content;max-width:92%;padding:5px 12px;border-radius:999px;background:rgba(255,184,77,.15);border:1px solid rgba(255,184,77,.5);color:#ffd28a;font-size:13px;font-weight:800;font-family:system-ui,sans-serif}
 .arr-jumps{display:flex;gap:8px}
-.sheet.lp{position:relative;max-width:560px}
+.sheet.lp{position:relative;max-width:600px}
+#showFx{position:fixed;inset:0;z-index:400;background:#000;display:none}
+#showFx.on{display:block}
+#showFx canvas{width:100%;height:100%;display:block}
+#showStop{position:absolute;top:12px;right:12px;background:rgba(0,0,0,.45);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:10px;padding:8px 14px;font:800 15px system-ui,sans-serif;cursor:pointer}
+.lp-h{margin:16px 0 6px}
+.lp-shows{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.lp-shows .lp-show{display:flex;flex-direction:column;align-items:center;gap:3px;padding:12px 6px;font-size:30px;border-radius:12px;cursor:pointer}
+.lp-shows .lp-show b{font-size:14px}
+.lp-shows .lp-show i{font-style:normal;font-size:11px;opacity:.85;line-height:1.2}
+.sheet.lp{max-height:92vh;overflow-y:auto}
+@media (max-height:500px) and (orientation:landscape){
+  .sheet.lp{padding:10px 14px} .sheet.lp h2{margin:0 0 2px;font-size:18px} .sheet.lp > .note{display:none}
+  .lp-grid{grid-template-columns:repeat(5,1fr)!important;gap:8px;margin-top:6px} .lp-grid .lp-b{padding:6px 4px;font-size:20px}
+  .lp-h{margin:8px 0 4px;font-size:14px}
+  .lp-shows .lp-show{flex-direction:row;justify-content:center;gap:8px;padding:8px 6px;font-size:20px!important} .lp-shows .lp-show i{display:none}
+}
+#lightsModal .lp-nolink{display:none} #lightsModal.nolink .lp-nolink{display:block}
+#lightsModal.nolink .lp-grid{opacity:.45}
 .lp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
 .lp-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;font-size:30px;border-radius:12px;cursor:pointer}
 .lp-b b{font-size:14px;letter-spacing:.5px}
 .lp-b.on{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 22px var(--neon)}
-.lp-show{grid-column:1/-1;flex-direction:row;justify-content:center;font-size:20px;font-weight:900;padding:16px}
-.lp-show.on{animation:engo .7s ease-in-out infinite}
+
 #engineBadge .eb-lights{font-size:13px;font-weight:900;color:inherit;background:rgba(255,255,255,.12);border-radius:8px;padding:2px 8px}
-@media (max-height:500px) and (orientation:landscape){ .lp-grid{grid-template-columns:repeat(6,1fr)} .lp-show{grid-column:auto;flex-direction:column;font-size:14px} .lp-b{padding:10px 4px;font-size:24px} }
+@media (max-height:500px) and (orientation:landscape){ .lp-grid{grid-template-columns:repeat(6,1fr)}  .lp-shows .lp-show{font-size:22px;padding:8px 4px} .lp-shows .lp-show i{display:none} .lp-b{padding:10px 4px;font-size:24px} }
 header h1{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cal-fix{background:rgba(255,201,40,.1);border:1px solid rgba(255,201,40,.45);border-radius:10px;padding:8px 10px;margin:6px 0;font-size:13px;line-height:1.4}
 .cal-fix ol{margin:6px 0 6px 18px;padding:0}
@@ -524,6 +541,7 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     <img class="logo" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj4KICA8ZGVmcz4KICAgIDxyYWRpYWxHcmFkaWVudCBpZD0iYmciIGN4PSI1MCUiIGN5PSIzOCUiIHI9IjcwJSI+CiAgICAgIDxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iIzJhMWQ2YiIvPjxzdG9wIG9mZnNldD0iMC42IiBzdG9wLWNvbG9yPSIjMTIxYTRhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMDcwYjIyIi8+CiAgICA8L3JhZGlhbEdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJicmljayIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZjRhNGYiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNjMzE0MWQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN0dWQiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmY2YjZmIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjZDIxYzI1Ii8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJzdHJlYWsiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjM2ZmNmZmIiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiMzZmY2ZmYiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9InN0cmVhazIiIHgxPSIwIiB5MT0iMCIgeDI9IjEiIHkyPSIwIj4KICAgICAgPHN0b3Agb2Zmc2V0PSIwIiBzdG9wLWNvbG9yPSIjZmYzZmI0IiBzdG9wLW9wYWNpdHk9IjAiLz48c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNmZjNmYjQiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgogIDwhLS0gdGlsZSAtLT4KICA8cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iNDk2IiBoZWlnaHQ9IjQ5NiIgcng9IjExMiIgZmlsbD0idXJsKCNiZykiLz4KICA8cmVjdCB4PSI4IiB5PSI4IiB3aWR0aD0iNDk2IiBoZWlnaHQ9IjQ5NiIgcng9IjExMiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZjOTI4IiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPCEtLSBzdGFycyAtLT4KICA8ZyBmaWxsPSIjZmZmZmZmIj4KICAgIDxjaXJjbGUgY3g9Ijk2IiBjeT0iMTA0IiByPSI1Ii8+PGNpcmNsZSBjeD0iNDIwIiBjeT0iOTIiIHI9IjYiLz48Y2lyY2xlIGN4PSIzOTAiIGN5PSIxNzAiIHI9IjMuNSIvPgogICAgPGNpcmNsZSBjeD0iMTQwIiBjeT0iNDIwIiByPSI0Ii8+PGNpcmNsZSBjeD0iNDQwIiBjeT0iNDIwIiByPSI0LjUiLz48Y2lyY2xlIGN4PSI3MCIgY3k9IjI1MCIgcj0iMyIvPgogICAgPHBhdGggZD0iTTM3MCA1OCBsNyAxNyAxNyA3IC0xNyA3IC03IDE3IC03IC0xNyAtMTcgLTcgMTcgLTd6IiBmaWxsPSIjZmZjOTI4Ii8+CiAgPC9nPgogIDwhLS0gc3BlZWQgc3RyZWFrcyAtLT4KICA8Zz4KICAgIDxyZWN0IHg9IjMwIiB5PSIyNDAiIHdpZHRoPSIxMjIiIGhlaWdodD0iMTYiIHJ4PSI4IiBmaWxsPSJ1cmwoI3N0cmVhaykiLz4KICAgIDxyZWN0IHg9IjUyIiB5PSIyOTMiIHdpZHRoPSIxMDAiIGhlaWdodD0iMTQiIHJ4PSI3IiBmaWxsPSJ1cmwoI3N0cmVhazIpIi8+CiAgICA8cmVjdCB4PSIzOCIgeT0iMzQ2IiB3aWR0aD0iMTE0IiBoZWlnaHQ9IjEyIiByeD0iNiIgZmlsbD0idXJsKCNzdHJlYWspIi8+CiAgPC9nPgogIDwhLS0gYnJpY2s6IHN0dWRzIC0tPgogIDxnPgogICAgPHJlY3QgeD0iMTc2IiB5PSIxNDgiIHdpZHRoPSI2MiIgaGVpZ2h0PSIzNCIgcng9IjgiIGZpbGw9InVybCgjc3R1ZCkiLz4KICAgIDxlbGxpcHNlIGN4PSIyMDciIGN5PSIxNDgiIHJ4PSIzMSIgcnk9IjExIiBmaWxsPSIjZmY4YThkIi8+CiAgICA8cmVjdCB4PSIyODIiIHk9IjE0OCIgd2lkdGg9IjYyIiBoZWlnaHQ9IjM0IiByeD0iOCIgZmlsbD0idXJsKCNzdHVkKSIvPgogICAgPGVsbGlwc2UgY3g9IjMxMyIgY3k9IjE0OCIgcng9IjMxIiByeT0iMTEiIGZpbGw9IiNmZjhhOGQiLz4KICA8L2c+CiAgPCEtLSBicmljayBib2R5IC0tPgogIDxyZWN0IHg9IjE0MCIgeT0iMTc0IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjIxNCIgcng9IjIyIiBmaWxsPSJ1cmwoI2JyaWNrKSIvPgogIDxyZWN0IHg9IjE0MCIgeT0iMzU2IiB3aWR0aD0iMjQwIiBoZWlnaHQ9IjMyIiByeD0iMTQiIGZpbGw9IiM5ZTBmMTciIG9wYWNpdHk9IjAuNTUiLz4KICA8cmVjdCB4PSIxNTAiIHk9IjE4MiIgd2lkdGg9IjIyMCIgaGVpZ2h0PSIxMCIgcng9IjUiIGZpbGw9IiNmZmZmZmYiIG9wYWNpdHk9IjAuMjgiLz4KICA8IS0tIGNsb2NrIGZhY2UgLS0+CiAgPGNpcmNsZSBjeD0iMjYwIiBjeT0iMjc2IiByPSI3OCIgZmlsbD0iIzBiMTIzOCIgc3Ryb2tlPSIjZmZjOTI4IiBzdHJva2Utd2lkdGg9IjEwIi8+CiAgPGNpcmNsZSBjeD0iMjYwIiBjeT0iMjc2IiByPSI2NCIgZmlsbD0iIzExMjA1ZSIvPgogIDxnIHN0cm9rZT0iIzNmZjZmZiIgc3Ryb2tlLXdpZHRoPSI3IiBzdHJva2UtbGluZWNhcD0icm91bmQiPgogICAgPGxpbmUgeDE9IjI2MCIgeTE9IjIyMCIgeDI9IjI2MCIgeTI9IjIzNCIvPjxsaW5lIHgxPSIzMTYiIHkxPSIyNzYiIHgyPSIzMDIiIHkyPSIyNzYiLz4KICAgIDxsaW5lIHgxPSIyNjAiIHkxPSIzMzIiIHgyPSIyNjAiIHkyPSIzMTgiLz48bGluZSB4MT0iMjA0IiB5MT0iMjc2IiB4Mj0iMjE4IiB5Mj0iMjc2Ii8+CiAgPC9nPgogIDwhLS0gaGFuZHMgc3Bpbm5pbmcgYmFja3dhcmRzIChjb3VudGVyLWNsb2Nrd2lzZSBhcnJvdykgLS0+CiAgPGxpbmUgeDE9IjI2MCIgeTE9IjI3NiIgeDI9IjI2MCIgeTI9IjIzOCIgc3Ryb2tlPSIjZmZmZmZmIiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxsaW5lIHgxPSIyNjAiIHkxPSIyNzYiIHgyPSIyMjkiIHkyPSIyOTQiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSI5IiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KICA8Y2lyY2xlIGN4PSIyNjAiIGN5PSIyNzYiIHI9IjkiIGZpbGw9IiNmZmM5MjgiLz4KICA8cGF0aCBkPSJNMjA2IDIxNCBBODggODggMCAwIDEgMzE2IDIwNiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZjOTI4IiBzdHJva2Utd2lkdGg9IjkiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPgogIDxwYXRoIGQ9Ik0xOTYgMjAwIGw0IDMwIGwyNCAtMTggeiIgZmlsbD0iI2ZmYzkyOCIvPgo8L3N2Zz4=" alt="">
     <h1 id="title">TIME MACHINE</h1>
     <button class="hbtn brick b-orange press" id="todayBtn">📅<span class="lbl"> This Day</span></button>
+    <button class="hbtn brick b-orange press" id="showBtn" aria-label="Light play and light shows">🎆</button>
     <button class="hbtn brick b-blue press" id="ppBtn" aria-label="Time passport">🛂</button>
     <button class="hbtn brick b-gray press" id="musicBtn" aria-label="Theme music on or off">🎵</button>
     <button class="hbtn brick b-gray press" id="soundBtn" aria-label="Narrator on or off">🔊</button>
@@ -696,6 +714,7 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
       <label><input type="checkbox" class="calRev" data-i="0"> 1st</label><label><input type="checkbox" class="calRev" data-i="1"> 2nd</label>
       <label><input type="checkbox" class="calRev" data-i="2"> 3rd</label><label><input type="checkbox" class="calRev" data-i="3"> 4th</label></div>
     <button type="button" class="btn brick b-blue press" id="sEngTest">🧪 Open the engine test panel (message log)</button>
+    <label class="chk"><input type="checkbox" id="sFull" checked> 📱 Full screen: hide the phone's status bar and buttons (swipe in from an edge to see them)</label>
     <label for="sRotate">📱 Screen rotation (this phone)</label>
     <select id="sRotate">
       <option value="auto">Follow the phone's rotation setting</option>
@@ -782,6 +801,7 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
 <div id="lightbox"><button aria-label="Close">✕</button></div>
 <input type="file" id="factFile" accept="image/*" hidden>
 <div class="modal" id="ppModal"><div class="sheet pp"><button type="button" id="ppClose" class="pp-x" aria-label="Close">✕</button><div id="ppBody"></div></div></div>
+<div id="showFx" aria-label="Light show"><canvas id="showCv"></canvas><button type="button" id="showStop">✕ Stop</button></div>
 <div class="modal" id="lightsModal"><div class="sheet lp">
   <button type="button" id="lpClose" class="pp-x" aria-label="Close">✕</button>
   <h2>💡 Light play</h2>
@@ -792,8 +812,14 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     <button type="button" class="lp-b brick b-green press" data-light="auto" data-say="✨ Normal lights">✨<b>Normal</b></button>
     <button type="button" class="lp-b brick b-gray press" data-light="off" data-say="🌑 Lights off">🌑<b>Off</b></button>
     <button type="button" class="lp-b brick b-red press" id="lpSpin">🌀<b>Warp spin</b></button>
-    <button type="button" class="lp-b lp-show brick b-yellow press" id="lpShow">🎆 Light show!</button>
   </div>
+  <h3 class="lp-h">🎆 Light shows <span class="note">lights, screen, music and vibration</span></h3>
+  <div class="lp-shows">
+    <button type="button" class="lp-show brick b-blue press" data-show="storm">⚡<b>Time Storm</b><i>Thunder, lightning and two warps</i></button>
+    <button type="button" class="lp-show brick b-red press" data-show="disco">🕺<b>Disco Machine</b><i>A dance beat with spinning lights</i></button>
+    <button type="button" class="lp-show brick b-orange press" data-show="countdown">🚀<b>Countdown</b><i>10… 9… 8… blast off!</i></button>
+  </div>
+  <div class="note lp-nolink">Link the Temporal Engine to light up the toy too. The shows still play on the screen.</div>
 </div></div>
 <div id="engTest" role="dialog" aria-label="Temporal Engine test panel">
   <div class="et-head"><b>🧪 Engine test panel</b><button id="etClose" aria-label="Close">✕</button></div>
@@ -2678,10 +2704,9 @@ function updateChargeBar(){
 }
 let lightsBase="auto", lightPlay=null;      // lightsBase = the look Eli picked; lightPlay = a running light show
 function setLights(mode){ stopLightPlay(true); tubesHold=false; lightsBase=mode; Engine.send("LIGHTS:"+mode); markLights(); }
-function markLights(){ document.querySelectorAll("#lightsModal [data-light]").forEach(b=>b.classList.toggle("on",b.dataset.light===lightsBase && !lightPlay)); const s=$("#lpShow"); if(s){ s.textContent=lightPlay?"⏹ Stop the show":"🎆 Light show!"; s.classList.toggle("on",!!lightPlay); } }
+function markLights(){ document.querySelectorAll("#lightsModal [data-light]").forEach(b=>b.classList.toggle("on",b.dataset.light===lightsBase && !lightPlay)); }
 function openLights(){
-  if(!Engine.linked()){ toast("Link the Temporal Engine first"); return; }
-  $("#lightsModal").classList.add("on"); markLights();
+  $("#lightsModal").classList.add("on"); $("#lightsModal").classList.toggle("nolink",!Engine.linked()); markLights();
 }
 function closeLights(){ $("#lightsModal").classList.remove("on"); }
 // warp spin without going anywhere: the toy spins its travel lights, then lands with a flash
@@ -2692,39 +2717,209 @@ function lightSpin(){
   Engine.send("TRAVEL"); clearInterval(spinT); let n=0;
   spinT=setInterval(()=>{ if(++n<3) Engine.send("TRAVEL"); else { clearInterval(spinT); spinT=null; Engine.send("ARRIVED"); tubesHold=true; arrivalClank(); buzz([500]); if(lightsBase!=="auto") setTimeout(()=>{ if(!warpBusy()) Engine.send("LIGHTS:"+lightsBase); },4000); } },2500);
 }
-// a 20-second show with sound
-async function lightShowPlay(){
-  if(lightPlay){ stopLightPlay(); return; }
-  if(warpBusy()) return; tubesHold=false;
-  const my=lightPlay={}; markLights();
-  const w=ms=>new Promise(r=>setTimeout(r,ms)), live=()=>lightPlay===my;
-  const steps=[
-    [0,   ()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); }],
-    [2600,()=>{ Engine.send("LIGHTS:flash"); sparkle(); buzz([60,60,60,60,60]); }],
-    [4200,()=>{ Engine.send("TRAVEL"); launchSound(3); buzz([90,40,130,40,170,35,220,30,700]); }],
-    [6700,()=>Engine.send("TRAVEL")],
-    [8600,()=>{ Engine.send("ARRIVED"); arrivalClank(); buzz([500]); }],
-    [10400,()=>{ Engine.send("LIGHTS:rainbow"); secretSting(); }],
-    [12400,()=>{ Engine.send("LIGHTS:off"); steamHiss(); }],
-    [13400,()=>{ Engine.send("LIGHTS:flash"); sparkle(); }],
-    [14400,()=>{ Engine.send("LIGHTS:off"); }],
-    [15000,()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); setTimeout(fanfare,700); buzz([100,80,100,80,300]); }],
-    [19500,()=>{}],
-  ];
-  let t=0;
-  for(const [at,fn] of steps){ await w(at-t); t=at; if(!live()) return; try{ fn(); }catch(e){} }
-  stopLightPlay();
-}
+/* =====================================================================================
+   LIGHT SHOWS: the toy's lights + the phone screen + music + vibration, all on one beat clock.
+   Works without the toy too (screen, sound and vibration only).
+   Kid-safe: full-screen flashes are limited to 3 a second (faster flashing can trigger seizures).
+   ===================================================================================== */
+const SHOW_LIST=[
+  {key:"storm",     name:"⚡ Time Storm",     note:"Thunder, lightning and two warps"},
+  {key:"disco",     name:"🕺 Disco Machine",  note:"A dance beat with spinning lights"},
+  {key:"countdown", name:"🚀 Countdown",      note:"10… 9… 8… blast off!"},
+];
+const Show=(()=>{
+  let run=null;            // the show that's playing
+  const cv=$("#showCv"), cx=cv.getContext("2d");
+  const clock=()=>{ const a=actx; return a && a.state==="running" ? a.currentTime : performance.now()/1000; };
+  /* ---------- the screen ---------- */
+  let W=0,H=0,DPR=1;
+  function size(){ DPR=Math.min(devicePixelRatio||1,1.5); W=cv.width=Math.round(innerWidth*DPR); H=cv.height=Math.round(innerHeight*DPR); }
+  const STARS=Array.from({length:220},()=>({a:Math.random()*Math.PI*2,r:Math.random(),s:Math.random()*1.6+.4,t:Math.random()*6}));
+  function fx(){ return {mode:"black",hue:200,pulse:false,flash:0,flashC:"255,255,255",rings:[],bolts:[],parts:[],text:null,lastFlash:-9,spin:0}; }
+  function flash(F,t,c){ if(t-F.lastFlash<0.34) return; F.lastFlash=t; F.flash=1; F.flashC=c||"255,255,255"; }    // ≤3 flashes a second
+  function bolt(F,t){
+    const pts=[]; let x=W*(.2+Math.random()*.6), y=0; pts.push([x,y]);
+    while(y<H*.85){ y+=H*(.05+Math.random()*.07); x+=(Math.random()-.5)*W*.12; pts.push([x,y]); }
+    F.bolts.push({t0:t,pts}); flash(F,t,"200,230,255");
+  }
+  function confetti(F,n){ for(let i=0;i<n;i++){ const a=Math.random()*Math.PI*2, v=(Math.random()*.7+.3)*Math.min(W,H)*.02;
+    F.parts.push({x:W/2,y:H/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v-H*.006,c:`hsl(${Math.floor(Math.random()*360)},90%,60%)`,s:(Math.random()*8+5)*DPR,r:Math.random()*6,life:1}); } }
+  function draw(F,t,beat){
+    const c=cx, m=Math.min(W,H), cxp=W/2, cyp=H/2, ph=beat-Math.floor(beat);       // ph = 0 on each beat
+    c.globalAlpha=1; c.globalCompositeOperation="source-over";
+    if(F.mode==="black"){ c.fillStyle="#000"; c.fillRect(0,0,W,H); }
+    else if(F.mode==="stars"){ c.fillStyle="#02030c"; c.fillRect(0,0,W,H); F.spin+=.0008;
+      for(const s of STARS){ const R=s.r*Math.hypot(W,H)*.55, a=s.a+F.spin; c.globalAlpha=.35+.65*Math.abs(Math.sin(t*1.7+s.t)); c.fillStyle="#fff"; c.fillRect(cxp+Math.cos(a)*R,cyp+Math.sin(a)*R,s.s*DPR,s.s*DPR); } c.globalAlpha=1; }
+    else if(F.mode==="rainbow"){ const g=c.createLinearGradient(0,0,W,H), h0=(t*60+F.hue)%360;
+      for(let i=0;i<=6;i++) g.addColorStop(i/6,`hsl(${(h0+i*55)%360},85%,${F.pulse?42+18*(1-ph)**2:48}%)`); c.fillStyle=g; c.fillRect(0,0,W,H);
+      const v=c.createRadialGradient(cxp,cyp,m*.2,cxp,cyp,m*.9); v.addColorStop(0,"rgba(0,0,0,0)"); v.addColorStop(1,"rgba(0,0,0,.55)"); c.fillStyle=v; c.fillRect(0,0,W,H); }
+    else if(F.mode==="vortex"){ c.fillStyle="#000"; c.fillRect(0,0,W,H); const maxR=Math.hypot(W,H)*.6, gap=maxR/14;
+      for(let i=0;i<16;i++){ const r=((t*maxR*.55+i*gap)%maxR); c.strokeStyle=`hsla(${(F.hue+i*24+t*90)%360},95%,60%,${Math.min(1,r/maxR*1.6)})`; c.lineWidth=Math.max(2,r*.06); c.beginPath(); c.arc(cxp,cyp,r,0,Math.PI*2); c.stroke(); }
+      c.save(); c.translate(cxp,cyp); c.rotate(t*1.4); c.strokeStyle="rgba(255,255,255,.35)"; c.lineWidth=2*DPR;
+      for(let i=0;i<24;i++){ const a=i/24*Math.PI*2, r0=((t*.9+i*.37)%1)*maxR; c.beginPath(); c.moveTo(Math.cos(a)*r0,Math.sin(a)*r0); c.lineTo(Math.cos(a)*(r0+maxR*.12),Math.sin(a)*(r0+maxR*.12)); c.stroke(); } c.restore();
+      const gl=c.createRadialGradient(cxp,cyp,0,cxp,cyp,m*.25); gl.addColorStop(0,"rgba(255,255,255,.9)"); gl.addColorStop(1,"rgba(255,255,255,0)"); c.fillStyle=gl; c.fillRect(0,0,W,H); }
+    else if(F.mode==="wash"){ c.fillStyle=`hsl(${F.hue},80%,${F.pulse?20+22*(1-ph)**2:30}%)`; c.fillRect(0,0,W,H); }
+    else if(F.mode==="disco"){ c.fillStyle="#07021a"; c.fillRect(0,0,W,H);
+      c.save(); c.translate(cxp,H*.08); c.globalCompositeOperation="lighter";
+      for(let i=0;i<7;i++){ const a=Math.sin(t*.9+i*1.3)*.9+Math.PI/2, len=Math.hypot(W,H), hu=(i*52+t*40)%360;
+        const g=c.createLinearGradient(0,0,Math.cos(a)*len,Math.sin(a)*len); g.addColorStop(0,`hsla(${hu},100%,65%,.75)`); g.addColorStop(1,`hsla(${hu},100%,50%,0)`);
+        c.fillStyle=g; c.beginPath(); c.moveTo(0,0); c.lineTo(Math.cos(a-.09)*len,Math.sin(a-.09)*len); c.lineTo(Math.cos(a+.09)*len,Math.sin(a+.09)*len); c.closePath(); c.fill(); }
+      c.restore();
+      const br=m*.09, bx=cxp, by=H*.08+br*.2;          // the disco ball
+      c.fillStyle="#9aa"; c.beginPath(); c.arc(bx,by,br,0,Math.PI*2); c.fill();
+      for(let y=-br;y<br;y+=br/4) for(let x=-br;x<br;x+=br/4) if(x*x+y*y<br*br*.9){ c.fillStyle=`hsl(${(x*3+y*2+t*200)%360},60%,${55+25*Math.sin(t*6+x+y)}%)`; c.fillRect(bx+x,by+y,br/4.6,br/4.6); }
+      if(F.pulse){ c.globalAlpha=.28*(1-ph)**3; c.fillStyle="#fff"; c.fillRect(0,0,W,H); c.globalAlpha=1; } }
+    if(F.pulse && F.mode!=="disco" && F.mode!=="wash" && F.mode!=="rainbow"){ const g=c.createRadialGradient(cxp,cyp,0,cxp,cyp,m*.7); g.addColorStop(0,`rgba(255,255,255,${.28*(1-ph)**3})`); g.addColorStop(1,"rgba(255,255,255,0)"); c.fillStyle=g; c.fillRect(0,0,W,H); }
+    // shockwave rings
+    F.rings=F.rings.filter(r=>t-r.t0<1.4);
+    for(const r of F.rings){ const k=(t-r.t0)/1.4; c.strokeStyle=`hsla(${r.h},100%,70%,${1-k})`; c.lineWidth=(1-k)*m*.05+2; c.beginPath(); c.arc(cxp,cyp,k*Math.hypot(W,H)*.6,0,Math.PI*2); c.stroke(); }
+    // lightning
+    F.bolts=F.bolts.filter(b=>t-b.t0<.45);
+    for(const b of F.bolts){ const k=1-(t-b.t0)/.45; c.save(); c.shadowColor="#9cf"; c.shadowBlur=30*DPR; c.strokeStyle=`rgba(235,245,255,${k})`; c.lineWidth=5*DPR*k+1; c.beginPath(); b.pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y)); c.stroke(); c.restore(); }
+    // confetti
+    for(const p of F.parts){ p.x+=p.vx; p.y+=p.vy; p.vy+=H*.0004; p.vx*=.99; p.r+=.15; p.life-=.006;
+      c.save(); c.globalAlpha=Math.max(0,p.life); c.translate(p.x,p.y); c.rotate(p.r); c.fillStyle=p.c; c.fillRect(-p.s/2,-p.s/4,p.s,p.s/2); c.restore(); }
+    F.parts=F.parts.filter(p=>p.life>0 && p.y<H+40);
+    // flash
+    if(F.flash>0){ c.fillStyle=`rgba(${F.flashC},${F.flash*.85})`; c.fillRect(0,0,W,H); F.flash=Math.max(0,F.flash-.09); }
+    // big words
+    if(F.text){ const k=(t-F.text.t0)/F.text.dur; if(k>=1) F.text=null; else {
+      const sc=1+.35*Math.max(0,1-k*6), al=k<.1?k*10:k>.8?(1-k)*5:1;
+      c.save(); c.globalAlpha=al; c.translate(cxp,cyp); c.scale(sc,sc); c.textAlign="center"; c.textBaseline="middle";
+      c.font=`900 ${Math.round(m*F.text.size)}px system-ui,sans-serif`; c.lineWidth=m*.012; c.strokeStyle="rgba(0,0,0,.6)"; c.strokeText(F.text.s,0,0); c.fillStyle="#fff"; c.shadowColor="rgba(120,220,255,.9)"; c.shadowBlur=24*DPR; c.fillText(F.text.s,0,0); c.restore(); } }
+  }
+  /* ---------- the music (scheduled ahead on the audio clock) ---------- */
+  function inst(a,out){
+    const env=(g,t,v,att,dec)=>{ g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(v,t+att); g.gain.exponentialRampToValueAtTime(0.0001,t+att+dec); };
+    const osc=(type,f,t,d,v,f2)=>{ const o=a.createOscillator(), g=a.createGain(); o.type=type; o.frequency.setValueAtTime(f,t); if(f2) o.frequency.exponentialRampToValueAtTime(f2,t+d); env(g,t,v,.005,d); o.connect(g).connect(out); o.start(t); o.stop(t+d+.05); };
+    const noise=(t,d,v,type,f,q)=>{ const n=a.createBufferSource(); n.buffer=noiseBuf(a,d+.05); const g=a.createGain(); env(g,t,v,.003,d); n.connect(biq(a,type,f,q)).connect(g).connect(out); n.start(t); n.stop(t+d+.05); };
+    return {
+      kick:t=>osc("sine",150,t,.32,.9,42),
+      snare:t=>{ noise(t,.18,.45,"bandpass",1800,.8); osc("triangle",190,t,.1,.25,120); },
+      hat:t=>noise(t,.05,.18,"highpass",8000),
+      tick:t=>{ osc("square",1600,t,.04,.25); noise(t,.03,.2,"highpass",5000); },
+      bass:(t,f,d)=>{ const o=a.createOscillator(), g=a.createGain(), lp=biq(a,"lowpass",600,6); o.type="sawtooth"; o.frequency.value=f; env(g,t,.35,.01,d); o.connect(lp).connect(g).connect(out); o.start(t); o.stop(t+d+.05); },
+      stab:(t,fs,d)=>fs.forEach(f=>{ osc("sawtooth",f,t,d,.09); osc("square",f*2,t,d*.6,.03); }),
+      lead:(t,f,d)=>{ osc("triangle",f,t,d,.16); osc("sine",f*2,t,d,.05); },
+      drone:(t,d,f)=>{ for(const k of [1,1.5,2.01]){ const o=a.createOscillator(), g=a.createGain(), lp=biq(a,"lowpass",400); o.type="sawtooth"; o.frequency.value=f*k;
+        g.gain.setValueAtTime(0.0001,t); g.gain.exponentialRampToValueAtTime(.06,t+1.5); g.gain.setValueAtTime(.06,t+d-1); g.gain.exponentialRampToValueAtTime(0.0001,t+d); o.connect(lp).connect(g).connect(out); o.start(t); o.stop(t+d+.05); } },
+      riser:(t,d)=>{ osc("sawtooth",120,t,d,.12,1800); noise(t,d,.12,"bandpass",2500,1); },
+      thunder:t=>{ noise(t,1.6,.8,"lowpass",420); noise(t,.25,.5,"bandpass",2200,1); osc("sine",60,t,.8,.5,35); },
+      boom:t=>{ osc("sine",110,t,1.2,1,30); noise(t,1,.6,"lowpass",900); },
+    };
+  }
+  const N=s=>440*Math.pow(2,(s-69)/12);   // MIDI note -> Hz
+  /* ---------- the three shows: [beat, what happens] ---------- */
+  const DEF={
+    storm:{bpm:120,beats:66,
+      music(I,T,spb){ I.drone(T(0),spb*16,55);
+        for(let b=16;b<64;b++){ if(b>=32&&b<40) continue; I.kick(T(b)); I.hat(T(b+.5)); if(b%2) I.snare(T(b)); if(b%4===0) I.bass(T(b),N([33,33,36,31][(b/4)%4]),spb*3.6); }
+        I.riser(T(32),spb*8); I.boom(T(40)); I.riser(T(56),spb*4); I.boom(T(60)); [4,8,12,13.5,48,50].forEach(b=>I.thunder(T(b))); },
+      cues:[[0,S=>{ S.mode("stars"); S.text("TIME STORM",3,.13); S.toy("LIGHTS:off"); }],
+        [4,S=>{ S.bolt(); S.buzz([260,60,160]); S.toy("LIGHTS:flash"); }],[6,S=>S.toy("LIGHTS:off")],
+        [8,S=>{ S.bolt(); S.buzz([260,60,160]); S.toy("LIGHTS:flash"); }],[10,S=>S.toy("LIGHTS:off")],
+        [12,S=>{ S.bolt(); S.buzz([200,50,120]); }],[13.5,S=>{ S.bolt(); S.buzz([300,60,200]); S.toy("LIGHTS:flash"); }],
+        [16,S=>{ S.mode("rainbow"); S.pulse(true); S.toy("LIGHTS:rainbow"); S.beatBuzz(16,32); }],
+        [24,S=>S.ring()],[26,S=>S.ring()],[28,S=>S.ring()],[30,S=>S.ring()],
+        [32,S=>{ S.mode("vortex"); S.pulse(false); S.text("WARP!",2,.2); S.toy("TRAVEL"); S.buzz([90,40,130,40,170,35,220,30,270,25,330,20,420,15,900]); }],
+        [36,S=>S.toy("TRAVEL")],
+        [40,S=>{ S.flash(); S.ring(); S.confetti(140); S.toy("ARRIVED"); S.buzz([600]); S.mode("wash",190); S.pulse(true); S.beatBuzz(41,48); }],
+        [44,S=>S.hue(280)],
+        [48,S=>{ S.mode("stars"); S.bolt(); S.buzz([260,60,160]); }],[50,S=>{ S.bolt(); S.buzz([260,60,160]); }],
+        [52,S=>{ S.mode("rainbow"); S.beatBuzz(52,56); }],
+        [56,S=>{ S.mode("vortex"); S.pulse(false); S.toy("TRAVEL"); S.buzz([90,40,130,40,170,35,220,30,900]); }],
+        [60,S=>{ S.flash(); S.ring(); S.confetti(260); S.toy("ARRIVED"); S.buzz([100,80,100,80,500]); S.mode("rainbow"); S.text("⚡ WOW ⚡",3,.16); }]],
+      endsOn:"ARRIVED"},
+    disco:{bpm:124,beats:66,
+      music(I,T,spb){ const prog=[[45,57,60,64],[41,53,57,60],[43,55,59,62],[40,52,55,59]];
+        for(let b=0;b<64;b++){ I.kick(T(b)); I.hat(T(b+.5)); if(b%2) I.snare(T(b)); const ch=prog[Math.floor(b/4)%4];
+          I.bass(T(b),N(ch[0]-12),spb*.45); I.bass(T(b+.5),N(ch[0]),spb*.4); if(b%4===0) I.stab(T(b),ch.slice(1).map(N),spb*.9); }
+        const mel=[76,79,81,79,76,74,72,74]; for(let b=16;b<48;b++) if(b%2===0) I.lead(T(b),N(mel[(b/2)%8]),spb*1.6); I.boom(T(60)); },
+      cues:[[0,S=>{ S.mode("disco"); S.pulse(true); S.text("DISCO MACHINE",3,.11); S.toy("LIGHTS:rainbow"); S.beatBuzz(0,60); }],
+        [8,S=>{ S.flash("255,120,220"); S.toy("LIGHTS:flash"); }],[12,S=>S.toy("LIGHTS:rainbow")],
+        [16,S=>{ S.mode("wash",300); S.ring(); }],[20,S=>{ S.hue(200); S.ring(); }],[24,S=>{ S.hue(130); S.ring(); }],[28,S=>{ S.hue(40); S.ring(); }],
+        [32,S=>{ S.mode("disco"); S.text("DANCE!",2,.2); S.flash("120,200,255"); S.toy("LIGHTS:flash"); }],[36,S=>S.toy("LIGHTS:rainbow")],
+        [40,S=>{ S.mode("rainbow"); S.confetti(60); }],[44,S=>S.confetti(60)],
+        [48,S=>{ S.mode("vortex"); S.toy("TRAVEL"); S.text("SPIN!",2,.2); }],[52,S=>S.toy("TRAVEL")],
+        [56,S=>{ S.mode("disco"); S.flash(); S.ring(); S.confetti(120); S.toy("ARRIVED"); }],
+        [60,S=>{ S.flash("255,230,120"); S.confetti(240); S.text("🕺 YEAH! 🕺",3,.14); S.buzz([100,80,100,80,500]); }]],
+      endsOn:"ARRIVED"},
+    countdown:{bpm:60,beats:28,
+      music(I,T,spb){ I.drone(T(0),spb*13,49); for(let b=3;b<13;b++) I.tick(T(b)); I.riser(T(10),spb*3); I.boom(T(17));
+        [[19,72],[19.5,76],[20,79],[21,84],[22.5,79],[23,84]].forEach(([b,n])=>{ I.lead(T(b),N(n),spb*.6); I.stab(T(b),[N(n-12),N(n-5)],spb*.5); }); },
+      cues:[[0,S=>{ S.mode("stars"); S.text("COUNTDOWN",2.6,.12); S.toy("LIGHTS:off"); }],
+        ...[10,9,8,7,6,5,4,3,2,1].map((n,i)=>[3+i,S=>{ S.text(String(n),.9,.5); S.ring(n<=3?0:200); S.buzz([n<=3?120:40]); if(n<=3) S.toy("LIGHTS:flash"); }]),
+        [13,S=>{ S.mode("vortex"); S.text("LAUNCH!",2,.2); S.toy("TRAVEL"); S.sfx("launch"); S.buzz([90,40,130,40,170,35,220,30,270,25,330,20,420,15,1150]); }],
+        [15.5,S=>S.toy("TRAVEL")],
+        [17,S=>{ S.flash(); S.ring(); S.confetti(220); S.toy("ARRIVED"); S.buzz([700]); S.mode("rainbow"); S.pulse(true); S.text("WE MADE IT!",3.5,.13); }],
+        [19,S=>S.confetti(120)],[21,S=>S.confetti(120)]],
+      endsOn:"ARRIVED"},
+  };
+  /* ---------- run / stop ---------- */
+  function start(key){
+    const d=DEF[key]; if(!d || warpBusy()) return false;
+    stop(true); stopLightPlay(true); tubesHold=false; closeLights();
+    const a=ac(); const spb=60/d.bpm, t0=clock()+.25, T=b=>t0+b*spb;
+    let master=null, musicWas=Music.on;
+    if(a){ master=a.createGain(); master.gain.value=state.sound?0.9:0; master.connect(a.destination); if(musicWas) Music.stop(); try{ d.music(inst(a,master),T,spb); }catch(e){} }
+    const F=fx(); let lastToy=null;
+    const S={ mode:(m,h)=>{ F.mode=m; if(h!=null) F.hue=h; }, hue:h=>F.hue=h, pulse:on=>F.pulse=on, text:(s,dur,size)=>F.text={s,t0:clock(),dur:dur*spb*2,size:size||.15},
+      flash:c=>flash(F,clock(),c), ring:h=>F.rings.push({t0:clock(),h:h==null?Math.floor(Math.random()*360):h}), bolt:()=>bolt(F,clock()), confetti:n=>confetti(F,n),
+      buzz:p=>buzz(p), toy:cmd=>{ lastToy=cmd; Engine.send(cmd); },
+      beatBuzz:(from,to)=>{ for(let b=from;b<to;b++) run.beatBuzz.add(b); },
+      sfx:n=>{ if(n==="launch") launchSound(3); } };
+    run={key,d,t0,spb,F,S,cues:d.cues.slice().sort((x,y)=>x[0]-y[0]),i:0,master,musicWas,beatBuzz:new Set(),lastBeat:-1,lastToy:()=>lastToy};
+    lightPlay=run; markLights();
+    size(); $("#showFx").classList.add("on"); document.body.classList.add("showing");
+    requestAnimationFrame(frame);
+    return true;
+  }
+  function frame(){
+    if(!run) return;
+    const t=clock(), beat=(t-run.t0)/run.spb;
+    while(run.i<run.cues.length && run.cues[run.i][0]<=beat){ try{ run.cues[run.i][1](run.S); }catch(e){ console.error(e); } run.i++; if(!run) return; }
+    const bi=Math.floor(beat); if(bi!==run.lastBeat){ run.lastBeat=bi; if(run.beatBuzz.has(bi)) buzz([30]); }
+    draw(run.F,t,Math.max(0,beat));
+    if(beat>=run.d.beats){ finish(); return; }
+    requestAnimationFrame(frame);
+  }
+  function finish(){
+    const r=run; if(!r) return;
+    const endedOnLanding=r.lastToy()===r.d.endsOn;
+    cleanup(r);
+    // after a landing the toy may be glowing its tubes: don't touch its lights. Otherwise go back to Eli's pick.
+    if(!endedOnLanding) Engine.send("LIGHTS:"+lightsBase); else tubesHold=true;
+  }
+  function stop(quiet){
+    const r=run; if(!r) return;
+    cleanup(r);
+    try{ if(IS_APP && TMApp.vibrateStop) TMApp.vibrateStop(); else if(navigator.vibrate) navigator.vibrate(0); }catch(e){}
+    if(!quiet) Engine.send("LIGHTS:"+lightsBase);
+  }
+  function cleanup(r){
+    run=null; if(lightPlay===r) lightPlay=null;
+    if(r.master){ try{ r.master.gain.cancelScheduledValues(0); r.master.gain.setValueAtTime(0,actx.currentTime); setTimeout(()=>{ try{ r.master.disconnect(); }catch(e){} },100); }catch(e){} }
+    if(r.musicWas && !Music.on) Music.start();
+    $("#showFx").classList.remove("on"); document.body.classList.remove("showing");
+    markLights();
+  }
+  addEventListener("resize",()=>{ if(run) size(); });
+  return { start, stop, playing:()=>!!run, key:()=>run&&run.key };
+})();
+
 function stopLightPlay(quiet){
+  if(Show.playing()){ Show.stop(quiet); return; }
   const was=!!lightPlay; lightPlay=null;
   if(was && !quiet) Engine.send("LIGHTS:"+lightsBase);
   markLights();
 }
+$("#showBtn").onclick=openLights;
+$("#showStop").onclick=()=>stopLightPlay();
 $("#lightsModal").addEventListener("click",e=>{
   if(e.target.id==="lightsModal"||e.target.closest("#lpClose")){ closeLights(); return; }
-  const b=e.target.closest("[data-light]"); if(b){ setLights(b.dataset.light); toast(b.dataset.say); return; }
-  if(e.target.closest("#lpSpin")){ lightSpin(); return; }
-  if(e.target.closest("#lpShow")){ lightShowPlay(); return; }
+  const b=e.target.closest("[data-light]"); if(b){ if(!Engine.linked()){ toast("Link the Temporal Engine first"); return; } setLights(b.dataset.light); toast(b.dataset.say); return; }
+  if(e.target.closest("#lpSpin")){ if(!Engine.linked()){ toast("Link the Temporal Engine first"); return; } lightSpin(); return; }
+  const sb=e.target.closest("[data-show]"); if(sb){ Show.start(sb.dataset.show); return; }
 });
 const LIGHT_MODES=["rainbow","flash","off","auto"]; let lightIx=-1;
 function cycleLights(){ lightIx=(lightIx+1)%LIGHT_MODES.length; Engine.send("LIGHTS:"+LIGHT_MODES[lightIx]); toast(["🌈 Rainbow lights","⚡ Flashing lights","🌑 Lights off","✨ Normal lights"][lightIx]); }
@@ -3163,6 +3358,8 @@ setInterval(idleTick,30000);
 
 /* ---------- screen rotation (app only; this device's own setting) ---------- */
 function applyRotation(v){ if(IS_APP && TMApp.setOrientation) try{ TMApp.setOrientation(v||"auto"); }catch(e){} }
+function applyFullscreen(on){ if(IS_APP && TMApp.setFullscreen) try{ TMApp.setFullscreen(!!on); }catch(e){} }
+$("#sFull").onchange=e=>{ store.setKV("fullscreen",e.target.checked); applyFullscreen(e.target.checked); };
 $("#sRotate").onchange=e=>{ store.setKV("rotation",e.target.value); applyRotation(e.target.value); };
 
 /* ---------- grown-up PIN lock ---------- */
@@ -3243,6 +3440,7 @@ renderAll();
   { const dc=await store.getKV("drumCal"); if(dc && Array.isArray(dc.off) && Array.isArray(dc.dir)) drumCal=dc; updateCalUI(); }
   if(IS_APP){ const eo=await store.getKV("engineOn"); $("#sEngineOn").checked=!!eo; if(eo) engineEnabled(true); }
   updateEngineBadge();
+  if(IS_APP){ const fs=await store.getKV("fullscreen"); const on=fs!==false; $("#sFull").checked=on; applyFullscreen(on); }
   if(IS_APP){ const ro=(await store.getKV("rotation"))||"auto"; $("#sRotate").value=ro; applyRotation(ro); }
   setTimeout(()=>{ lastDialY=state.year; dialReady=true; },1500);
   const nc=newlyOpenCapsules(); if(nc.length && !unlocked) setTimeout(()=>toast(`🎁 A time capsule has opened! Travel to ${nc[0].date.slice(0,4)} to open it.`),2500);
