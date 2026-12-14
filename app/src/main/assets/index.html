@@ -1921,9 +1921,8 @@ function renderArrival(){
 // back on the dial: show what the drums say, and ask the toy to confirm
 function backToDial(){
   const a=$("#app"); if(a) a.scrollTop=0; tubesHold=false;
-  if(Engine.linked()){ if(Engine.dial!=null && validApp(Engine.dial)){ state.year=Engine.dial; renderConsole(); } Engine.send("STATUS"); }
+  if(Engine.linked() && Engine.dial!=null && validApp(Engine.dial)){ state.year=Engine.dial; renderConsole(); }   // no STATUS here: it can knock the toy out of its landing glow
 }
-document.addEventListener("visibilitychange",()=>{ if(!document.hidden && Engine.state==="connected") Engine.send("STATUS"); });
 function renderEraYear(el,y){
   const ys=Object.keys(yearsWithMemories()).map(Number).sort((a,b)=>a-b);
   const before=ys.filter(v=>v<y).pop(), after=ys.find(v=>v>y), era=eraOf(y), facts=yearFacts(y), by=birthYear(), nm=state.config.name||"";
@@ -2152,7 +2151,7 @@ function openSettings(){
   $("#sPin").value=""; $("#sPin2").value="";
   $("#sPinNote").textContent = c.pinHash ? "A PIN is set. Leave these blank to keep it, or type a new one to change it." : "Set a PIN so only grown-ups can add or change memories and setup. Write it down somewhere safe.";
   $("#sGFx").innerHTML=fxOptions(c.greetFx||"normal");
-  if(Engine.state==="connected") Engine.send("STATUS"); updateCalUI();
+  updateCalUI();
   $("#xMagic").checked=c.xMagic!==false; $("#xCoach").checked=c.xCoach!==false; $("#xIdle").checked=c.xIdle!==false; $("#xMagicList").value=c.magicYears||"";
   $("#sTheme").innerHTML=Object.entries(THEMES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join(""); $("#sTheme").value=themeKey;
   pendingGreeting=c.greeting||null; setRec=recorder($("#sRec"),()=>pendingGreeting,b=>pendingGreeting=b);
@@ -2734,7 +2733,9 @@ function engineLine(line, fake){
     if(c>=100 && was<100 && !Engine.ready && isReady()){ steamWhistle(); coachReady(); }
     updateEngineBadge(); }
   else if(k==="READY"){ const r=v==="1", was=isReady(); Engine.ready=r; if(isReady() && !was){ steamWhistle(); coachReady(); } updateEngineBadge(); }
-  else if(k==="LAUNCH"){ const raw=parseInt(v,10); if(!isNaN(raw)) Engine.rawDial=raw; engineLaunch(mapYear(raw)); }
+  else if(k==="LAUNCH"){ const raw=parseInt(v,10); if(!isNaN(raw)) Engine.rawDial=raw;
+    // the toy launched by itself, so its count is good: use the calibrated year only if that's a real year, otherwise the toy's own
+    let y=mapYear(raw); if(!validApp(y) && validApp(raw)) y=raw; engineLaunch(y); }
   else if(k==="FIZZLE"){
     // calibrated: the toy refuses years outside 1900-3000 by ITS count; if it's fully charged and the real year is fine, launch anyway
     if(calActive() && Engine.charge>=99 && Engine.rawDial!=null && !validToy(Engine.rawDial) && validApp(Engine.dial)) engineLaunch(Engine.dial);
@@ -2844,7 +2845,7 @@ $("#sEngineOn").onchange=e=>setEngineOn(e.target.checked);
 $("#calMatch").onclick=()=>{
   const t=$("#calYear").value.trim();
   if(!/^\d{4}$/.test(t)){ toast("Type the 4 numbers the drums show, like 1985"); return; }
-  if(Engine.rawDial==null){ Engine.send("STATUS"); toast("Turn any drum one click (or wait a second) so the toy reports its year, then tap Match again"); return; }
+  if(Engine.rawDial==null){ toast("Turn any drum one click (or wait a second) so the toy reports its year, then tap Match again"); return; }
   const raw=String(Engine.rawDial).padStart(4,"0").slice(-4);
   for(let i=0;i<4;i++) drumCal.off[i]=((( +t[i] - drumCal.dir[i]*(+raw[i]) )%10)+10)%10;
   saveCal(); applyCalToDial(); toast(`✔ Matched: the toy's ${raw} now shows as ${t}`);
