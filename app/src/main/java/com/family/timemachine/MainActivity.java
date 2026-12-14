@@ -18,8 +18,11 @@ import android.bluetooth.le.ScanFilter;
 import android.bluetooth.le.ScanResult;
 import android.bluetooth.le.ScanSettings;
 import android.content.pm.ActivityInfo;
+import android.media.AudioAttributes;
 import android.os.Build;
+import android.os.VibrationAttributes;
 import android.os.VibrationEffect;
+import android.os.VibratorManager;
 import android.os.Vibrator;
 import android.view.WindowManager;
 import android.os.Handler;
@@ -712,7 +715,7 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void vibrate(String pattern) {
             try {
-                Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE);
+                Vibrator vib = vibrator();
                 if (vib == null || !vib.hasVibrator()) return;
                 String[] parts = pattern.split(",");
                 long[] t = new long[parts.length + 1];
@@ -722,14 +725,28 @@ public class MainActivity extends Activity {
                     t[i + 1] = Math.max(0, Math.min(5000, Long.parseLong(parts[i].trim())));
                     amp[i + 1] = (i % 2 == 0) ? 255 : 0;                // on = full strength, off = still
                 }
-                if (Build.VERSION.SDK_INT >= 26) vib.vibrate(VibrationEffect.createWaveform(t, amp, -1));
-                else vib.vibrate(t, -1);
+                if (Build.VERSION.SDK_INT >= 33) {
+                    // "alarm" vibrations use the phone's alarm intensity, which Samsung keeps at full strength
+                    vib.vibrate(VibrationEffect.createWaveform(t, amp, -1),
+                            VibrationAttributes.createForUsage(VibrationAttributes.USAGE_ALARM));
+                } else if (Build.VERSION.SDK_INT >= 26) {
+                    vib.vibrate(VibrationEffect.createWaveform(t, amp, -1),
+                            new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build());
+                } else vib.vibrate(t, -1);
             } catch (Exception ignored) { }
         }
 
         @JavascriptInterface
         public void vibrateStop() {
-            try { Vibrator vib = (Vibrator) getSystemService(VIBRATOR_SERVICE); if (vib != null) vib.cancel(); } catch (Exception ignored) { }
+            try { Vibrator vib = vibrator(); if (vib != null) vib.cancel(); } catch (Exception ignored) { }
+        }
+
+        private Vibrator vibrator() {
+            if (Build.VERSION.SDK_INT >= 31) {
+                VibratorManager vm = (VibratorManager) getSystemService(VIBRATOR_MANAGER_SERVICE);
+                if (vm != null) return vm.getDefaultVibrator();
+            }
+            return (Vibrator) getSystemService(VIBRATOR_SERVICE);
         }
 
         // ----- the Temporal Engine -----

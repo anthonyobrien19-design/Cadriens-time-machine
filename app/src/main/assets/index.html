@@ -270,6 +270,37 @@ label.chk{display:flex!important;gap:10px;align-items:center;color:var(--text)!i
 label.chk input{width:22px;height:22px}
 #engineBadge{position:relative;z-index:3;margin:4px auto 0;width:max-content;max-width:92%;padding:5px 12px;border-radius:999px;background:rgba(255,184,77,.15);border:1px solid rgba(255,184,77,.5);color:#ffd28a;font-size:13px;font-weight:800;font-family:system-ui,sans-serif}
 .arr-jumps{display:flex;gap:8px}
+#chargeBar{margin:12px 0 2px}
+#chargeBar[hidden]{display:none}
+.cb-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;letter-spacing:3px;color:var(--yellow);font-size:14px;margin:0 4px 5px}
+.cb-pct{font-size:22px;letter-spacing:1px;color:#fff;text-shadow:0 0 10px var(--neon)}
+.cb-track{position:relative;height:28px;border-radius:14px;background:rgba(0,0,0,.6);box-shadow:inset 0 3px 8px rgba(0,0,0,.7),0 0 0 2px rgba(255,255,255,.14);overflow:hidden}
+.cb-fill{position:absolute;inset:0;background:linear-gradient(90deg,#ff3b3b,#ff9a2a 28%,#ffe14a 52%,#4be07a 76%,#3ff6ff);clip-path:inset(0 calc(100% - var(--p,0%)) 0 0 round 14px);transition:clip-path .25s ease-out}
+.cb-fill::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.28) 0 10px,transparent 10px 20px);background-size:28px 28px;animation:cbstripe .7s linear infinite}
+@keyframes cbstripe{to{background-position:28px 0}}
+.cb-ticks{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 2px),rgba(0,0,0,.5) calc(10% - 2px) 10%)}
+.cb-spark{position:absolute;top:50%;left:var(--p,0%);width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:#fff;box-shadow:0 0 10px 5px #fff,0 0 26px 10px var(--neon);opacity:var(--o,0);transition:left .25s ease-out}
+.cb-msg{text-align:center;font-weight:900;font-size:14px;margin:6px 0 10px;letter-spacing:.5px}
+.engage.go{animation:engo .7s ease-in-out infinite}
+@keyframes engo{50%{box-shadow:0 0 0 3px #fff,0 0 34px 10px var(--neon);transform:scale(1.03)}}
+#chargeBar.bump .cb-pct{animation:cbbump .25s}
+@keyframes cbbump{50%{transform:scale(1.25)}}
+#chargeBar.ready .cb-track{animation:cbready .7s ease-in-out infinite}
+@keyframes cbready{50%{box-shadow:inset 0 3px 8px rgba(0,0,0,.5),0 0 0 3px #fff,0 0 30px 8px var(--neon)}}
+#chargeBar.ready .cb-msg{color:var(--neon);text-shadow:0 0 12px var(--neon);animation:spulseb .7s ease-in-out infinite}
+body:not(.arrived) #engineBadge .eb-chg, body:not(.arrived) #engineBadge .eb-pct{display:none}
+/* short landscape screens (a phone on its side): the whole arrival page scrolls as one */
+@media (max-height:500px) and (orientation:landscape){
+  header{padding:6px 12px 2px} header h1{font-size:20px} .hbtn{padding:6px 10px;font-size:14px} .logo{width:36px;height:36px}
+  #engineBadge{margin-top:2px;padding:3px 10px;font-size:12px}
+  .arrived #app{overflow-y:auto;-webkit-overflow-scrolling:touch}
+  .arrived #arrival{flex:none;min-height:auto}
+  .arrived .space{flex:none;overflow:visible;padding:14px 3% 90px;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:18px 14px}
+  .era-hero{max-height:28vh;margin-top:6px}
+  .sp-year{font-size:30px}
+  .status:empty{min-height:0}
+  #chargeBar{margin:6px 0 0} .cb-msg{display:none} .cb-track{height:18px} .cb-head{font-size:11px;margin-bottom:3px} .cb-pct{font-size:16px}
+}
 #missionBar{position:relative;z-index:3;display:flex;align-items:center;gap:6px;margin:4px auto 8px;width:min(860px,94%);background:rgba(255,122,26,.18);border:2px solid var(--orange);border-radius:12px;padding:7px 10px;font-weight:700;font-size:14px}
 #missionBar[hidden]{display:none}
 #missionBar .mb-t{flex:1;line-height:1.3}
@@ -497,6 +528,11 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     </div>
     <input type="range" class="slider" id="slider" aria-label="Destination year">
     <div class="ticks" id="ticks"></div>
+    <div id="chargeBar" hidden aria-live="polite">
+      <div class="cb-head"><span class="cb-lbl">⚡ TIME POWER</span><span class="cb-pct">0%</span></div>
+      <div class="cb-track"><div class="cb-fill"></div><div class="cb-ticks"></div><div class="cb-spark"></div></div>
+      <div class="cb-msg">Crank the handle to charge!</div>
+    </div>
     <div class="controls">
       <button class="engage brick studs b-red press" id="engage">ENGAGE</button>
       <button class="ghost brick studs b-green press" id="myJump">⭐ My Jump</button>
@@ -1377,6 +1413,7 @@ function applyTheme(t){
   themeKey=THEMES[t]?t:"brick"; const T=THEMES[themeKey];
   document.body.dataset.theme=themeKey;
   $("#engage").textContent=T.engage; $("#power .lbl").textContent=T.power;
+  try{ updateChargeBar(); }catch(e){}
   sizeStars();
 }
 /* animated background per theme (the original starfield for bricks) */
@@ -1757,7 +1794,7 @@ function travel(target, opts){
   Music.duck(true); setTimeout(()=>Music.duck(false),3200);
   if(traveling) return; traveling=true; stopAll(); warpAbort=false;
   if(Engine.mode===2) secretStyle=SECRET_STYLES[Math.floor(Math.random()*SECRET_STYLES.length)];
-  engineTravelStart(target,fromEngine);
+  engineTravelStart(target,fromEngine); buzz(BUZZ.launch);
   const from=state.arrivedYear ?? THIS_YEAR;
   const W=$("#warp"), c=$("#warpc"), x=c.getContext("2d"), yEl=$("#warpYear"), cells=[...pbar.children];
   const dpr=devicePixelRatio; c.width=innerWidth*dpr; c.height=innerHeight*dpr;
@@ -2507,7 +2544,8 @@ const SECRET_STYLES=["giant","chipmunk","alien","pirate","wizard","scientist","a
 const ENGINE_MIN=1900, ENGINE_MAX=3000;      // the toy only says READY for these years
 
 /* ---- phone vibration: backup for the toy's rumble motors ---- */
-const BUZZ={ launch:[200,100,200,100,200,100,200,100,200,100,200,100,200,100,200,100,200,100,200,100], arrived:[400], tick:[18], fail:[120,100,120] };
+// on,off,on,off… in ms. Launch builds up to a long rumble (about 3 s); arrival is one big thump.
+const BUZZ={ launch:[90,40,130,40,170,35,220,30,270,25,330,20,420,15,1150], arrived:[700], tick:[25], fail:[160,80,160,80,320] };
 function buzz(p){ try{ if(IS_APP && TMApp.vibrate) TMApp.vibrate(p.join(",")); else if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 
 function engineEnabled(on){
@@ -2527,7 +2565,7 @@ function updateEngineBadge(){
     const d=Engine.dial;
     html=`<span class="eb-dot"></span>${st==="test"?"🧪 Test mode":"⚙️ Engine linked"}`+
       (d!=null?` · <span class="${d<ENGINE_MIN||d>ENGINE_MAX?"eb-bad":""}">🎯 ${String(d).padStart(4,"0")}</span>`:"")+
-      ` <span class="eb-chg" title="Charge"><i style="width:${Engine.charge}%"></i></span> ${Engine.charge}%`+
+      ` <span class="eb-chg" title="Charge"><i style="width:${Engine.charge}%"></i></span> <span class="eb-pct">${Engine.charge}%</span>`+
       (Engine.ready?` <b class="eb-ready">READY</b>`:"")+
       (Engine.mode===1?" · 🚂":Engine.mode===2?" · 🤫":"")+
       ` <button class="eb-lights" id="ebLights" aria-label="Change the engine's lights">🌈</button>`;
@@ -2539,6 +2577,21 @@ function updateEngineBadge(){
   const s=$("#sEngineState"); if(s) s.textContent=ENGINE_WORDS[st]||(st==="off"?"Not linked":st==="test"?"Test mode (no toy)":st);
   // the console's power bar shows the crank charge while the engine is linked
   if(Engine.linked() && !traveling){ const cells=[...pbar.children], lit=Math.round(Engine.charge/100*cells.length); cells.forEach((el,i)=>el.classList.toggle("lit",i<lit)); }
+  updateChargeBar();
+}
+// the big power bar on the console
+let cbLast=0;
+function updateChargeBar(){
+  const b=$("#chargeBar"); if(!b) return;
+  const on=Engine.linked(); b.hidden=!on; if(!on){ $("#engage").classList.remove("go"); return; }
+  const c=Engine.charge, rising=c>cbLast;
+  b.style.setProperty("--p",c+"%"); b.style.setProperty("--o",c>0&&c<100?1:0);
+  b.querySelector(".cb-lbl").textContent="⚡ "+((THEMES[themeKey]||THEMES.brick).power);
+  b.querySelector(".cb-pct").textContent=c+"%";
+  b.querySelector(".cb-msg").textContent = Engine.ready ? "⚡ READY! THROW THE SWITCH! ⚡" : c===0 ? "Crank the handle to charge!" : rising ? "Charging… keep cranking!" : c<cbLast ? "Power draining… crank faster!" : "Keep cranking!";
+  b.classList.toggle("ready",Engine.ready); b.classList.toggle("full",c>=100); $("#engage").classList.toggle("go",Engine.ready);
+  if(rising){ b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
+  cbLast=c;
 }
 const LIGHT_MODES=["rainbow","flash","off","auto"]; let lightIx=-1;
 function cycleLights(){ lightIx=(lightIx+1)%LIGHT_MODES.length; Engine.send("LIGHTS:"+LIGHT_MODES[lightIx]); toast(["🌈 Rainbow lights","⚡ Flashing lights","🌑 Lights off","✨ Normal lights"][lightIx]); }
@@ -2585,7 +2638,7 @@ function fizzle(){
 // called by travel(): start / finish / cancel the toy's side of a jump
 function engineTravelStart(target,fromEngine){
   if(!Engine.linked() && !fromEngine) return;
-  buzz(BUZZ.launch); launchSound(3);
+  launchSound(3);
   if(Engine.mode===1) setTimeout(()=>steamWhistle(.9),300);
   if(Engine.mode===2) setTimeout(secretSting,200);
   Engine.send("TRAVEL"); clearInterval(travelPing); travelPing=setInterval(()=>Engine.send("TRAVEL"),2500);
@@ -2593,12 +2646,12 @@ function engineTravelStart(target,fromEngine){
 function engineTravelEnd(target,fromEngine){
   clearInterval(travelPing); travelPing=null;
   if(!Engine.linked() && !fromEngine) return false;
-  Engine.send("ARRIVED"); arrivalClank(); buzz(BUZZ.arrived);
+  Engine.send("ARRIVED"); arrivalClank();
   if(Engine.mode===1) setTimeout(steamHiss,500);
   if(Engine.mode===2 && target===3000){ secretFinale(); return true; }   // replaces the normal announcement
   return false;
 }
-function engineTravelCancel(){ clearInterval(travelPing); travelPing=null; }
+function engineTravelCancel(){ clearInterval(travelPing); travelPing=null; try{ if(IS_APP && TMApp.vibrateStop) TMApp.vibrateStop(); else if(navigator.vibrate) navigator.vibrate(0); }catch(e){} }
 // secret mode + year 3000: the special sequence
 function secretFinale(){
   Engine.send("LIGHTS:rainbow"); setTimeout(()=>Engine.send("LIGHTS:auto"),12000);
@@ -2850,16 +2903,17 @@ async function revealSecrets(y,secrets,pre,nb){
   toast("🤫 SECRET MESSAGE FOUND!"); secretSting(); setTimeout(secretSting,500); buzz([60,60,60,60,200]);
   Engine.send("TRAVEL"); clearInterval(secretSpin); secretSpin=setInterval(()=>Engine.send("TRAVEL"),2500);
   setTimeout(()=>{ if(secretSpin && !$("#viewer").classList.contains("on")) stopSecretSpin(); },90000);
-  if(state.sound) await runQueue([{tts:"Secret message found!"}]);
-  if(pre) toast("🎯 "+pre);
+  if(pre) setTimeout(()=>toast("🎯 "+pre),2200);
   celebrateBadges(nb);
+  await new Promise(r=>setTimeout(r,1500));
+  if(traveling) return;
   openViewer(secrets,0);
 }
 
 /* ---------- after every landing ---------- */
 let factIx=-1;
 function afterArrival(y,fromEngine){
-  factIx=-1;
+  factIx=-1; buzz(BUZZ.arrived);
   const special=engineTravelEnd(y,fromEngine), bday=isBirthday();
   passport.jumps++; if(!passport.years[y]) passport.years[y]=todayISO(); if(bday) passport.bdayJump=true;
   const mres=checkMission(y); updateMissionBar();
