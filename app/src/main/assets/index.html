@@ -275,10 +275,11 @@ label.chk input{width:22px;height:22px}
 .lp-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;font-size:30px;border-radius:12px;cursor:pointer}
 .lp-b b{font-size:14px;letter-spacing:.5px}
 .lp-b.on{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 22px var(--neon)}
+.lp-grid #lpTubes{background:linear-gradient(180deg,#ff8a2a,#c2410c)}
 .lp-show{grid-column:1/-1;flex-direction:row;justify-content:center;font-size:20px;font-weight:900;padding:16px}
 .lp-show.on{animation:engo .7s ease-in-out infinite}
 #engineBadge .eb-lights{font-size:13px;font-weight:900;color:inherit;background:rgba(255,255,255,.12);border-radius:8px;padding:2px 8px}
-@media (max-height:500px) and (orientation:landscape){ .lp-grid{grid-template-columns:repeat(6,1fr)} .lp-show{grid-column:auto;flex-direction:column;font-size:14px} .lp-b{padding:10px 4px;font-size:24px} }
+@media (max-height:500px) and (orientation:landscape){ .lp-grid{grid-template-columns:repeat(7,1fr)} .lp-show{grid-column:auto;flex-direction:column;font-size:14px} .lp-b{padding:10px 4px;font-size:24px} }
 .cal-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 .cal-row b{font-size:18px;letter-spacing:2px}
 .cal-row input#calYear{width:90px;font-size:18px;letter-spacing:3px;text-align:center}
@@ -780,6 +781,7 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     <button type="button" class="lp-b brick b-green press" data-light="auto" data-say="✨ Normal lights">✨<b>Normal</b></button>
     <button type="button" class="lp-b brick b-gray press" data-light="off" data-say="🌑 Lights off">🌑<b>Off</b></button>
     <button type="button" class="lp-b brick b-red press" id="lpSpin">🌀<b>Warp spin</b></button>
+    <button type="button" class="lp-b brick b-orange press" id="lpTubes">🔥<b>Tubes glow</b></button>
     <button type="button" class="lp-b lp-show brick b-yellow press" id="lpShow">🎆 Light show!</button>
   </div>
 </div></div>
@@ -2664,20 +2666,30 @@ function updateChargeBar(){
   cbLast=c;
 }
 let lightsBase="auto", lightPlay=null;      // lightsBase = the look Eli picked; lightPlay = a running light show
-function setLights(mode){ stopLightPlay(true); tubesHold=false; lightsBase=mode; Engine.send("LIGHTS:"+mode); markLights(); }
-function markLights(){ document.querySelectorAll("#lightsModal [data-light]").forEach(b=>b.classList.toggle("on",b.dataset.light===lightsBase && !lightPlay)); const s=$("#lpShow"); if(s){ s.textContent=lightPlay?"⏹ Stop the show":"🎆 Light show!"; s.classList.toggle("on",!!lightPlay); } }
+function setLights(mode){ stopLightPlay(true); tubesHold=false; tubesOn=false; lightsBase=mode; Engine.send("LIGHTS:"+mode); markLights(); }
+function markLights(){ document.querySelectorAll("#lightsModal [data-light]").forEach(b=>b.classList.toggle("on",b.dataset.light===lightsBase && !lightPlay && !tubesOn));
+  const tb=$("#lpTubes"); if(tb){ tb.classList.toggle("on",tubesOn && !lightPlay); tb.querySelector("b").textContent=tubesOn?"Tubes off":"Tubes glow"; } const s=$("#lpShow"); if(s){ s.textContent=lightPlay?"⏹ Stop the show":"🎆 Light show!"; s.classList.toggle("on",!!lightPlay); } }
 function openLights(){
   if(!Engine.linked()){ toast("Link the Temporal Engine first"); return; }
   $("#lightsModal").classList.add("on"); markLights();
 }
 function closeLights(){ $("#lightsModal").classList.remove("on"); }
+// the back tubes: the toy lights them when it LANDS (ARRIVED), so "travel" for a moment, then land.
+// Any LIGHTS message puts them out again, so they stay on until Eli picks another light.
+let tubesOn=false, tubeT=null;
+function tubesGlow(){
+  if(warpBusy()) return; stopLightPlay(true); clearTimeout(tubeT);
+  Engine.send("TRAVEL"); leverClick();
+  tubeT=setTimeout(()=>{ Engine.send("ARRIVED"); tubesHold=true; tubesOn=true; arrivalClank(); buzz([300]); markLights(); },450);
+}
+function tubesOff(){ clearTimeout(tubeT); tubesOn=false; tubesHold=false; Engine.send("LIGHTS:"+lightsBase); markLights(); }
 // warp spin without going anywhere: the toy spins its travel lights, then lands with a flash
 let spinT=null;
 function lightSpin(){
-  if(warpBusy()) return; stopLightPlay(true); tubesHold=false;
+  if(warpBusy()) return; stopLightPlay(true); tubesHold=false; tubesOn=false;
   launchSound(3); buzz([90,40,130,40,170,35,220,30,600]);
   Engine.send("TRAVEL"); clearInterval(spinT); let n=0;
-  spinT=setInterval(()=>{ if(++n<3) Engine.send("TRAVEL"); else { clearInterval(spinT); spinT=null; Engine.send("ARRIVED"); tubesHold=true; arrivalClank(); buzz([500]); if(lightsBase!=="auto") setTimeout(()=>{ if(!warpBusy()) Engine.send("LIGHTS:"+lightsBase); },4000); } },2500);
+  spinT=setInterval(()=>{ if(++n<3) Engine.send("TRAVEL"); else { clearInterval(spinT); spinT=null; Engine.send("ARRIVED"); tubesHold=true; tubesOn=true; markLights(); arrivalClank(); buzz([500]); if(lightsBase!=="auto") setTimeout(()=>{ if(!warpBusy()) Engine.send("LIGHTS:"+lightsBase); },4000); } },2500);
 }
 // a 20-second show with sound
 async function lightShowPlay(){
@@ -2685,22 +2697,23 @@ async function lightShowPlay(){
   if(warpBusy()) return; tubesHold=false;
   const my=lightPlay={}; markLights();
   const w=ms=>new Promise(r=>setTimeout(r,ms)), live=()=>lightPlay===my;
+  tubesOn=false;
   const steps=[
-    [0,   ()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); }],
-    [2600,()=>{ Engine.send("LIGHTS:flash"); sparkle(); buzz([60,60,60,60,60]); }],
-    [4200,()=>{ Engine.send("TRAVEL"); launchSound(3); buzz([90,40,130,40,170,35,220,30,700]); }],
-    [6700,()=>Engine.send("TRAVEL")],
-    [8600,()=>{ Engine.send("ARRIVED"); arrivalClank(); buzz([500]); }],
-    [10400,()=>{ Engine.send("LIGHTS:rainbow"); secretSting(); }],
-    [12400,()=>{ Engine.send("LIGHTS:off"); steamHiss(); }],
-    [13400,()=>{ Engine.send("LIGHTS:flash"); sparkle(); }],
-    [14400,()=>{ Engine.send("LIGHTS:off"); }],
-    [15000,()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); setTimeout(fanfare,700); buzz([100,80,100,80,300]); }],
-    [19500,()=>{}],
+    [0,    ()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); }],
+    [2600, ()=>{ Engine.send("LIGHTS:flash"); sparkle(); buzz([60,60,60,60,60]); }],
+    [4200, ()=>{ Engine.send("TRAVEL"); launchSound(3); buzz([90,40,130,40,170,35,220,30,700]); }],
+    [6700, ()=>Engine.send("TRAVEL")],
+    [8400, ()=>{ Engine.send("ARRIVED"); arrivalClank(); buzz([500]); }],            // tubes glow
+    [11900,()=>{ Engine.send("LIGHTS:rainbow"); secretSting(); }],                   // tubes out, rainbow
+    [13900,()=>{ Engine.send("LIGHTS:off"); steamHiss(); }],                         // blackout
+    [14900,()=>{ Engine.send("LIGHTS:flash"); sparkle(); }],
+    [16000,()=>{ Engine.send("TRAVEL"); launchSound(2.5); buzz([90,40,130,40,170,35,600]); }],
+    [18300,()=>{ Engine.send("ARRIVED"); arrivalClank(); fanfare(); setTimeout(fanfare,700); buzz([100,80,100,80,400]); }],   // finale: tubes glow
+    [21000,()=>{}],
   ];
   let t=0;
   for(const [at,fn] of steps){ await w(at-t); t=at; if(!live()) return; try{ fn(); }catch(e){} }
-  stopLightPlay();
+  lightPlay=null; tubesOn=true; tubesHold=true; markLights();   // leave the tubes glowing after the finale
 }
 function stopLightPlay(quiet){
   const was=!!lightPlay; lightPlay=null;
@@ -2711,6 +2724,7 @@ $("#lightsModal").addEventListener("click",e=>{
   if(e.target.id==="lightsModal"||e.target.closest("#lpClose")){ closeLights(); return; }
   const b=e.target.closest("[data-light]"); if(b){ setLights(b.dataset.light); toast(b.dataset.say); return; }
   if(e.target.closest("#lpSpin")){ lightSpin(); return; }
+  if(e.target.closest("#lpTubes")){ tubesOn ? tubesOff() : tubesGlow(); return; }
   if(e.target.closest("#lpShow")){ lightShowPlay(); return; }
 });
 const LIGHT_MODES=["rainbow","flash","off","auto"]; let lightIx=-1;
