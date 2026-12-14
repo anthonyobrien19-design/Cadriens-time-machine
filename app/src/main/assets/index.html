@@ -270,6 +270,15 @@ label.chk{display:flex!important;gap:10px;align-items:center;color:var(--text)!i
 label.chk input{width:22px;height:22px}
 #engineBadge{position:relative;z-index:3;margin:4px auto 0;width:max-content;max-width:92%;padding:5px 12px;border-radius:999px;background:rgba(255,184,77,.15);border:1px solid rgba(255,184,77,.5);color:#ffd28a;font-size:13px;font-weight:800;font-family:system-ui,sans-serif}
 .arr-jumps{display:flex;gap:8px}
+.sheet.lp{position:relative;max-width:560px}
+.lp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:10px}
+.lp-b{display:flex;flex-direction:column;align-items:center;gap:4px;padding:14px 6px;font-size:30px;border-radius:12px;cursor:pointer}
+.lp-b b{font-size:14px;letter-spacing:.5px}
+.lp-b.on{outline:3px solid #fff;outline-offset:3px;box-shadow:0 0 22px var(--neon)}
+.lp-show{grid-column:1/-1;flex-direction:row;justify-content:center;font-size:20px;font-weight:900;padding:16px}
+.lp-show.on{animation:engo .7s ease-in-out infinite}
+#engineBadge .eb-lights{font-size:13px;font-weight:900;color:inherit;background:rgba(255,255,255,.12);border-radius:8px;padding:2px 8px}
+@media (max-height:500px) and (orientation:landscape){ .lp-grid{grid-template-columns:repeat(6,1fr)} .lp-show{grid-column:auto;flex-direction:column;font-size:14px} .lp-b{padding:10px 4px;font-size:24px} }
 .cal-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
 .cal-row b{font-size:18px;letter-spacing:2px}
 .cal-row input#calYear{width:90px;font-size:18px;letter-spacing:3px;text-align:center}
@@ -761,6 +770,19 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
 <div id="lightbox"><button aria-label="Close">✕</button></div>
 <input type="file" id="factFile" accept="image/*" hidden>
 <div class="modal" id="ppModal"><div class="sheet pp"><button type="button" id="ppClose" class="pp-x" aria-label="Close">✕</button><div id="ppBody"></div></div></div>
+<div class="modal" id="lightsModal"><div class="sheet lp">
+  <button type="button" id="lpClose" class="pp-x" aria-label="Close">✕</button>
+  <h2>💡 Light play</h2>
+  <div class="note">Pick how the Temporal Engine glows. It stays that way until you pick another.</div>
+  <div class="lp-grid">
+    <button type="button" class="lp-b brick b-blue press" data-light="rainbow" data-say="🌈 Rainbow lights">🌈<b>Rainbow</b></button>
+    <button type="button" class="lp-b brick b-orange press" data-light="flash" data-say="⚡ Flashing lights">⚡<b>Flash</b></button>
+    <button type="button" class="lp-b brick b-green press" data-light="auto" data-say="✨ Normal lights">✨<b>Normal</b></button>
+    <button type="button" class="lp-b brick b-gray press" data-light="off" data-say="🌑 Lights off">🌑<b>Off</b></button>
+    <button type="button" class="lp-b brick b-red press" id="lpSpin">🌀<b>Warp spin</b></button>
+    <button type="button" class="lp-b lp-show brick b-yellow press" id="lpShow">🎆 Light show!</button>
+  </div>
+</div></div>
 <div id="engTest" role="dialog" aria-label="Temporal Engine test panel">
   <div class="et-head"><b>🧪 Engine test panel</b><button id="etClose" aria-label="Close">✕</button></div>
   <div class="et-note">Fakes messages from the toy so you can check everything without it. Turn the volume up.</div>
@@ -2617,12 +2639,12 @@ function updateEngineBadge(){
       ` <span class="eb-chg" title="Charge"><i style="width:${Engine.charge}%"></i></span> <span class="eb-pct">${Engine.charge}%</span>`+
       (isReady()?` <b class="eb-ready">READY</b>`:"")+
       (Engine.mode===1?" · 🚂":Engine.mode===2?" · 🤫":"")+
-      ` <button class="eb-lights" id="ebLights" aria-label="Change the engine's lights">🌈</button>`;
+      ` <button class="eb-lights" id="ebLights" aria-label="Light play: change the engine's lights">💡 Lights</button>`;
   } else html=`<span class="eb-dot wait"></span>${ENGINE_WORDS[st]||st}`;
   b.innerHTML=html;
   b.classList.toggle("ok",st==="connected"||st==="test");
   const c=$("#ebConnect"); if(c) c.onclick=()=>setEngineOn(true);
-  const L=$("#ebLights"); if(L) L.onclick=cycleLights;
+  const L=$("#ebLights"); if(L) L.onclick=openLights;
   const s=$("#sEngineState"); if(s) s.textContent=ENGINE_WORDS[st]||(st==="off"?"Not linked":st==="test"?"Test mode (no toy)":st);
   // the console's power bar shows the crank charge while the engine is linked
   if(Engine.linked() && !traveling){ const cells=[...pbar.children], lit=Math.round(Engine.charge/100*cells.length); cells.forEach((el,i)=>el.classList.toggle("lit",i<lit)); }
@@ -2642,6 +2664,56 @@ function updateChargeBar(){
   if(rising){ b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
   cbLast=c;
 }
+let lightsBase="auto", lightPlay=null;      // lightsBase = the look Eli picked; lightPlay = a running light show
+function setLights(mode){ stopLightPlay(true); lightsBase=mode; Engine.send("LIGHTS:"+mode); markLights(); }
+function markLights(){ document.querySelectorAll("#lightsModal [data-light]").forEach(b=>b.classList.toggle("on",b.dataset.light===lightsBase && !lightPlay)); const s=$("#lpShow"); if(s){ s.textContent=lightPlay?"⏹ Stop the show":"🎆 Light show!"; s.classList.toggle("on",!!lightPlay); } }
+function openLights(){
+  if(!Engine.linked()){ toast("Link the Temporal Engine first"); return; }
+  $("#lightsModal").classList.add("on"); markLights();
+}
+function closeLights(){ $("#lightsModal").classList.remove("on"); }
+// warp spin without going anywhere: the toy spins its travel lights, then lands with a flash
+let spinT=null;
+function lightSpin(){
+  if(warpBusy()) return; stopLightPlay(true);
+  launchSound(3); buzz([90,40,130,40,170,35,220,30,600]);
+  Engine.send("TRAVEL"); clearInterval(spinT); let n=0;
+  spinT=setInterval(()=>{ if(++n<3) Engine.send("TRAVEL"); else { clearInterval(spinT); spinT=null; Engine.send("ARRIVED"); arrivalClank(); buzz([500]); setTimeout(()=>Engine.send("LIGHTS:"+lightsBase),2500); } },2500);
+}
+// a 20-second show with sound
+async function lightShowPlay(){
+  if(lightPlay){ stopLightPlay(); return; }
+  if(warpBusy()) return;
+  const my=lightPlay={}; markLights();
+  const w=ms=>new Promise(r=>setTimeout(r,ms)), live=()=>lightPlay===my;
+  const steps=[
+    [0,   ()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); }],
+    [2600,()=>{ Engine.send("LIGHTS:flash"); sparkle(); buzz([60,60,60,60,60]); }],
+    [4200,()=>{ Engine.send("TRAVEL"); launchSound(3); buzz([90,40,130,40,170,35,220,30,700]); }],
+    [6700,()=>Engine.send("TRAVEL")],
+    [8600,()=>{ Engine.send("ARRIVED"); arrivalClank(); buzz([500]); }],
+    [10400,()=>{ Engine.send("LIGHTS:rainbow"); secretSting(); }],
+    [12400,()=>{ Engine.send("LIGHTS:off"); steamHiss(); }],
+    [13400,()=>{ Engine.send("LIGHTS:flash"); sparkle(); }],
+    [14400,()=>{ Engine.send("LIGHTS:off"); }],
+    [15000,()=>{ Engine.send("LIGHTS:rainbow"); fanfare(); setTimeout(fanfare,700); buzz([100,80,100,80,300]); }],
+    [19500,()=>{}],
+  ];
+  let t=0;
+  for(const [at,fn] of steps){ await w(at-t); t=at; if(!live()) return; try{ fn(); }catch(e){} }
+  stopLightPlay();
+}
+function stopLightPlay(quiet){
+  const was=!!lightPlay; lightPlay=null;
+  if(was && !quiet) Engine.send("LIGHTS:"+lightsBase);
+  markLights();
+}
+$("#lightsModal").addEventListener("click",e=>{
+  if(e.target.id==="lightsModal"||e.target.closest("#lpClose")){ closeLights(); return; }
+  const b=e.target.closest("[data-light]"); if(b){ setLights(b.dataset.light); toast(b.dataset.say); return; }
+  if(e.target.closest("#lpSpin")){ lightSpin(); return; }
+  if(e.target.closest("#lpShow")){ lightShowPlay(); return; }
+});
 const LIGHT_MODES=["rainbow","flash","off","auto"]; let lightIx=-1;
 function cycleLights(){ lightIx=(lightIx+1)%LIGHT_MODES.length; Engine.send("LIGHTS:"+LIGHT_MODES[lightIx]); toast(["🌈 Rainbow lights","⚡ Flashing lights","🌑 Lights off","✨ Normal lights"][lightIx]); }
 function anyModalOpen(){ return ["#pinModal","#memModal","#setModal","#confirmModal"].some(id=>$(id).classList.contains("on")); }
@@ -2682,6 +2754,7 @@ function engineLaunch(y){
   if($("#viewer").classList.contains("on")) closeViewer();
   if($("#today").classList.contains("on")) $("#tdClose").click();
   if($("#ppModal").classList.contains("on")) closePassport();
+  closeLights();
   state.year=y; renderConsole(); travel(y,{fromEngine:true});
 }
 function fizzle(){
@@ -2691,6 +2764,7 @@ function fizzle(){
 }
 // called by travel(): start / finish / cancel the toy's side of a jump
 function engineTravelStart(target,fromEngine){
+  clearTimeout(lsT); stopLightPlay(true);
   if(!Engine.linked() && !fromEngine) return;
   launchSound(3);
   if(Engine.mode===1) setTimeout(()=>steamWhistle(.9),300);
@@ -2708,7 +2782,7 @@ function engineTravelEnd(target,fromEngine){
 function engineTravelCancel(){ clearInterval(travelPing); travelPing=null; try{ if(IS_APP && TMApp.vibrateStop) TMApp.vibrateStop(); else if(navigator.vibrate) navigator.vibrate(0); }catch(e){} }
 // secret mode + year 3000: the special sequence
 function secretFinale(){
-  Engine.send("LIGHTS:rainbow"); setTimeout(()=>Engine.send("LIGHTS:auto"),12000);
+  Engine.send("LIGHTS:rainbow"); clearTimeout(lsT); lsT=setTimeout(()=>{ if(!warpBusy()) Engine.send("LIGHTS:"+lightsBase); },12000);
   secretSting(); setTimeout(secretSting,900);
   toast("🤫✨ SECRET: the end of the time stream! ✨");
   if(state.sound) setTimeout(()=>runQueue([{tts:"Secret mode unlocked! Great Scott! You have reached the year three thousand, the very edge of the time stream. No time traveler has ever gone this far."}]),1600);
@@ -2823,7 +2897,14 @@ function kidMems(){ return unlocked ? state.memories : state.memories.filter(m=>
 function memsForYear(y){ return state.memories.filter(m=>+m.date.slice(0,4)===y && (unlocked || !isSecret(m) || secretModeOn())).sort((a,b)=>a.date.localeCompare(b.date)); }
 function isBirthday(){ const b=state.config.birthday; return !!b && todayISO().slice(5)===b.slice(5); }
 let lsT=null;
-function lightShow(mode,ms){ Engine.send("LIGHTS:"+mode); clearTimeout(lsT); lsT=setTimeout(()=>Engine.send("LIGHTS:auto"),ms||2500); }
+// a short light effect, then back to the lights Eli picked (normal unless he chose one). Never during a jump:
+// a LIGHTS message mid-warp can cancel the toy's own warp lights.
+function warpBusy(){ return traveling || !!travelPing; }
+function lightShow(mode,ms){
+  if(warpBusy() || lightPlay) return;
+  Engine.send("LIGHTS:"+mode); clearTimeout(lsT);
+  lsT=setTimeout(()=>{ if(!warpBusy() && !lightPlay) Engine.send("LIGHTS:"+lightsBase); },ms||2500);
+}
 function fanfare(){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime;
   [[523,0],[659,.12],[784,.24],[1047,.36],[784,.52],[1047,.64]].forEach(([f,d])=>{ tone(a,"square",f,null,t+d,d>.5?.5:.16,.07); tone(a,"triangle",f/2,null,t+d,.2,.08); }); }
 function sparkle(){ if(!state.sound) return; const a=ac(); if(!a) return; const t=a.currentTime;
