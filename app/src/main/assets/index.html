@@ -270,6 +270,11 @@ label.chk{display:flex!important;gap:10px;align-items:center;color:var(--text)!i
 label.chk input{width:22px;height:22px}
 #engineBadge{position:relative;z-index:3;margin:4px auto 0;width:max-content;max-width:92%;padding:5px 12px;border-radius:999px;background:rgba(255,184,77,.15);border:1px solid rgba(255,184,77,.5);color:#ffd28a;font-size:13px;font-weight:800;font-family:system-ui,sans-serif}
 .arr-jumps{display:flex;gap:8px}
+.cal-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0}
+.cal-row b{font-size:18px;letter-spacing:2px}
+.cal-row input#calYear{width:90px;font-size:18px;letter-spacing:3px;text-align:center}
+.cal-row .btn{padding:8px 14px;font-size:14px}
+.cal-rev label{display:inline-flex;align-items:center;gap:4px;font-size:13px}
 #chargeBar{margin:12px 0 2px}
 #chargeBar[hidden]{display:none}
 .cb-head{display:flex;justify-content:space-between;align-items:baseline;font-weight:900;letter-spacing:3px;color:var(--yellow);font-size:14px;margin:0 4px 5px}
@@ -663,6 +668,13 @@ body[data-theme="arcane"]{--red:#a3234a;--yellow:#e8c15a;--blue:#4b3bbd;--green:
     <div class="note">Links the brass console (ESP32) over Bluetooth. Bluetooth is a short-range radio between the engine and this device, not the internet.</div>
     <label class="chk"><input type="checkbox" id="sEngineOn"> Link to the Temporal Engine</label>
     <div class="note">Status: <b id="sEngineState">Not linked</b></div>
+    <label>🎯 Drum calibration <span class="note" id="calState">Not calibrated</span></label>
+    <div class="note">If the year in the app doesn't match the numbers on the drums: set the drums to any year, type the year the <b>drums show</b>, and tap Match. Saved on this phone right away.</div>
+    <div class="cal-row">Toy says <b id="calRaw">—</b> → app shows <b id="calShown">—</b></div>
+    <div class="cal-row"><input id="calYear" inputmode="numeric" maxlength="4" placeholder="1985" aria-label="Year the drums show"><button type="button" class="btn brick b-green press" id="calMatch">Match</button><button type="button" class="btn brick b-gray press" id="calReset">Reset</button></div>
+    <div class="cal-row cal-rev">Drum counts backwards:
+      <label><input type="checkbox" class="calRev" data-i="0"> 1st</label><label><input type="checkbox" class="calRev" data-i="1"> 2nd</label>
+      <label><input type="checkbox" class="calRev" data-i="2"> 3rd</label><label><input type="checkbox" class="calRev" data-i="3"> 4th</label></div>
     <label for="sRotate">📱 Screen rotation (this phone)</label>
     <select id="sRotate">
       <option value="auto">Follow the phone's rotation setting</option>
@@ -1787,12 +1799,12 @@ function memoryScript(m){
 $("#soundBtn").onclick=()=>{ state.sound=!state.sound; $("#soundBtn").textContent=state.sound?"🔊":"🔇"; if(!state.sound) stopAll(); store.setKV("sound",state.sound); };
 
 /* ---------- warp travel ---------- */
-let traveling=false;
+let traveling=false, travelStartedAt=0;
 const pbar=$("#pbar"); pbar.innerHTML=Array.from({length:20},(_,i)=>`<i style="--c:${["var(--green)","var(--yellow)","var(--orange)","var(--red)"][Math.floor(i/5)]}"></i>`).join("");
 function travel(target, opts){
   const fromEngine=!!(opts&&opts.fromEngine), linked=fromEngine||Engine.linked();
   Music.duck(true); setTimeout(()=>Music.duck(false),3200);
-  if(traveling) return; traveling=true; stopAll(); warpAbort=false;
+  if(traveling && Date.now()-travelStartedAt<10000) return; traveling=true; travelStartedAt=Date.now(); stopAll(); warpAbort=false;
   if(Engine.mode===2) secretStyle=SECRET_STYLES[Math.floor(Math.random()*SECRET_STYLES.length)];
   engineTravelStart(target,fromEngine); buzz(BUZZ.launch);
   const from=state.arrivedYear ?? THIS_YEAR;
@@ -1823,8 +1835,10 @@ function travel(target, opts){
     if(p<1) requestAnimationFrame(frame);
     else{
       const F=$("#flash"); F.style.transition="none"; F.style.opacity=1;
-      requestAnimationFrame(()=>{ W.classList.remove("on"); state.arrivedYear=target; renderArrival(); afterArrival(target,fromEngine);
-        F.style.transition="opacity .9s"; F.style.opacity=0; traveling=false; });
+      requestAnimationFrame(()=>{ traveling=false; W.classList.remove("on"); state.arrivedYear=target;
+        try{ renderArrival(); }catch(e){ console.error(e); }
+        try{ afterArrival(target,fromEngine); }catch(e){ console.error(e); }
+        F.style.transition="opacity .9s"; F.style.opacity=0; });
     }
   }
   requestAnimationFrame(frame);
@@ -1874,7 +1888,7 @@ function renderArrival(){
       <span class="arr-jumps"><button class="brick b-green press" id="arrMine">⭐ My Jump</button><button class="brick b-blue press" id="arrRandom">🎲 Surprise</button></span></div>
     <div class="sp-sub">${sub} · ${list.length} memor${list.length>1?"ies":"y"} · tap one to open it</div>
     <div class="space">${list.map(tileHTML).join("")}</div>`;
-  $("#backBtn").onclick=()=>{ stopAll(); document.body.classList.remove("arrived"); el.innerHTML=""; };
+  $("#backBtn").onclick=()=>{ stopAll(); document.body.classList.remove("arrived"); el.innerHTML=""; backToDial(); };
   $("#arrRandom").onclick=()=>$("#random").click(); $("#arrMine").onclick=()=>$("#myJump").click();
   const vl=unlocked?list:list.filter(m=>!isSealed(m));
   el.querySelectorAll("[data-tile]").forEach(t=>t.onclick=async()=>{ const m=list[+t.dataset.tile];
@@ -1882,6 +1896,12 @@ function renderArrival(){
     if(m.opens && !unlocked && !isSecret(m) && !passport.capsules[m.id]) await capsuleOpen(m);
     openViewer(vl, Math.max(0,vl.indexOf(m))); });
 }
+// back on the dial: show what the drums say, and ask the toy to confirm
+function backToDial(){
+  const a=$("#app"); if(a) a.scrollTop=0;
+  if(Engine.linked()){ if(Engine.dial!=null && validApp(Engine.dial)){ state.year=Engine.dial; renderConsole(); } Engine.send("STATUS"); }
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden && Engine.state==="connected") Engine.send("STATUS"); });
 function renderEraYear(el,y){
   const ys=Object.keys(yearsWithMemories()).map(Number).sort((a,b)=>a-b);
   const before=ys.filter(v=>v<y).pop(), after=ys.find(v=>v>y), era=eraOf(y), facts=yearFacts(y), by=birthYear(), nm=state.config.name||"";
@@ -1903,7 +1923,7 @@ function renderEraYear(el,y){
       <div class="tthumb">${factPhoto(f[5])?`<img src="${urlFor(factPhoto(f[5]))}" alt=""><span class="tbadge mic" data-zoom="${i}">🔍</span>`:f[0]}${f[3]===y?`<span class="tbadge">★ ${y}</span>`:""}
         <span class="fact-cam edit-only" data-cam="${i}" role="button" aria-label="Add a photo to this card">📷${factPhoto(f[5])?"":" Add photo"}</span>${factPhoto(f[5])?`<span class="fact-cam del edit-only" data-del="${i}" role="button" aria-label="Remove this photo">🗑</span>`:""}</div>
       <div class="tinfo"><b>${esc(f[1])}</b><p>${esc(f[2])}</p></div></button>`).join("")}</div>`;
-  $("#backBtn").onclick=()=>{ stopAll(); document.body.classList.remove("arrived"); el.innerHTML=""; };
+  $("#backBtn").onclick=()=>{ stopAll(); document.body.classList.remove("arrived"); el.innerHTML=""; backToDial(); };
   $("#arrRandom").onclick=()=>$("#random").click(); $("#arrMine").onclick=()=>$("#myJump").click();
   el.querySelectorAll("[data-jump]").forEach(b=>b.onclick=()=>{ state.year=+b.dataset.jump; renderConsole(); travel(state.year); });
   const ah=$("#addHere"); if(ah) ah.onclick=()=>openMemForm(null,`${y}-${pad(NOW.getMonth()+1)}-01`);
@@ -2110,6 +2130,7 @@ function openSettings(){
   $("#sPin").value=""; $("#sPin2").value="";
   $("#sPinNote").textContent = c.pinHash ? "A PIN is set. Leave these blank to keep it, or type a new one to change it." : "Set a PIN so only grown-ups can add or change memories and setup. Write it down somewhere safe.";
   $("#sGFx").innerHTML=fxOptions(c.greetFx||"normal");
+  if(Engine.state==="connected") Engine.send("STATUS"); updateCalUI();
   $("#xMagic").checked=c.xMagic!==false; $("#xCoach").checked=c.xCoach!==false; $("#xIdle").checked=c.xIdle!==false; $("#xMagicList").value=c.magicYears||"";
   $("#sTheme").innerHTML=Object.entries(THEMES).map(([k,t])=>`<option value="${k}">${t.name}</option>`).join(""); $("#sTheme").value=themeKey;
   pendingGreeting=c.greeting||null; setRec=recorder($("#sRec"),()=>pendingGreeting,b=>pendingGreeting=b);
@@ -2542,6 +2563,34 @@ const Engine={ state:"off", mode:0, charge:0, ready:false, year:null, dial:null,
 let warpAbort=false, secretStyle=null, travelPing=null, lastRatchet=0;
 const SECRET_STYLES=["giant","chipmunk","alien","pirate","wizard","scientist","announcer","sleepy","captain"];
 const ENGINE_MIN=1900, ENGINE_MAX=3000;      // the toy only says READY for these years
+/* Drum calibration: the toy counts clicks, so if a drum was turned while it was off its count drifts from the
+   printed numbers (e.g. drums show 1985, toy reports 3995). Per drum: shown digit = (dir × toy digit + offset) mod 10.
+   Saved on this phone only. */
+let drumCal={off:[0,0,0,0],dir:[1,1,1,1]};
+function calActive(){ return drumCal.off.some(x=>x) || drumCal.dir.some(x=>x<0); }
+function mapYear(raw){
+  if(isNaN(raw) || raw<0 || !calActive()) return raw;
+  const s=String(raw).padStart(4,"0").slice(-4); let out="";
+  for(let i=0;i<4;i++) out+=String((((drumCal.dir[i]*(+s[i])+drumCal.off[i])%10)+10)%10);
+  return +out;
+}
+const validToy=y=>y>=ENGINE_MIN && y<=ENGINE_MAX, validApp=y=>y>=MIN_YEAR && y<=MAX_YEAR;
+// ready = the toy says READY, or (calibrated) it is fully charged and the corrected year is fine even though the toy's own count isn't
+function isReady(){ return Engine.ready || (calActive() && Engine.charge>=100 && Engine.rawDial!=null && !validToy(Engine.rawDial) && validApp(Engine.dial)); }
+function updateCalUI(){
+  const r=$("#calRaw"), s=$("#calShown"); if(!r) return;
+  r.textContent = Engine.rawDial==null ? "—" : String(Engine.rawDial).padStart(4,"0");
+  s.textContent = Engine.dial==null ? "—" : String(Engine.dial).padStart(4,"0");
+  document.querySelectorAll(".calRev").forEach(c=>c.checked=drumCal.dir[+c.dataset.i]<0);
+  const st=$("#calState"); if(st) st.textContent = calActive() ? "Calibrated ✔" : "Not calibrated";
+}
+async function saveCal(){ try{ await store.setKV("drumCal",drumCal); }catch(e){} }
+function applyCalToDial(){
+  if(Engine.rawDial==null) return;
+  Engine.dial=mapYear(Engine.rawDial);
+  if(validApp(Engine.dial) && !traveling && !document.body.classList.contains("arrived")){ state.year=Engine.dial; renderConsole(); }
+  updateCalUI(); updateEngineBadge();
+}
 
 /* ---- phone vibration: backup for the toy's rumble motors ---- */
 // on,off,on,off… in ms. Launch builds up to a long rumble (about 3 s); arrival is one big thump.
@@ -2566,7 +2615,7 @@ function updateEngineBadge(){
     html=`<span class="eb-dot"></span>${st==="test"?"🧪 Test mode":"⚙️ Engine linked"}`+
       (d!=null?` · <span class="${d<ENGINE_MIN||d>ENGINE_MAX?"eb-bad":""}">🎯 ${String(d).padStart(4,"0")}</span>`:"")+
       ` <span class="eb-chg" title="Charge"><i style="width:${Engine.charge}%"></i></span> <span class="eb-pct">${Engine.charge}%</span>`+
-      (Engine.ready?` <b class="eb-ready">READY</b>`:"")+
+      (isReady()?` <b class="eb-ready">READY</b>`:"")+
       (Engine.mode===1?" · 🚂":Engine.mode===2?" · 🤫":"")+
       ` <button class="eb-lights" id="ebLights" aria-label="Change the engine's lights">🌈</button>`;
   } else html=`<span class="eb-dot wait"></span>${ENGINE_WORDS[st]||st}`;
@@ -2588,8 +2637,8 @@ function updateChargeBar(){
   b.style.setProperty("--p",c+"%"); b.style.setProperty("--o",c>0&&c<100?1:0);
   b.querySelector(".cb-lbl").textContent="⚡ "+((THEMES[themeKey]||THEMES.brick).power);
   b.querySelector(".cb-pct").textContent=c+"%";
-  b.querySelector(".cb-msg").textContent = Engine.ready ? "⚡ READY! THROW THE SWITCH! ⚡" : c===0 ? "Crank the handle to charge!" : rising ? "Charging… keep cranking!" : c<cbLast ? "Power draining… crank faster!" : "Keep cranking!";
-  b.classList.toggle("ready",Engine.ready); b.classList.toggle("full",c>=100); $("#engage").classList.toggle("go",Engine.ready);
+  b.querySelector(".cb-msg").textContent = isReady() ? "⚡ READY! THROW THE SWITCH! ⚡" : c===0 ? "Crank the handle to charge!" : rising ? "Charging… keep cranking!" : c<cbLast ? "Power draining… crank faster!" : "Keep cranking!";
+  b.classList.toggle("ready",isReady()); b.classList.toggle("full",c>=100); $("#engage").classList.toggle("go",isReady());
   if(rising){ b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); }
   cbLast=c;
 }
@@ -2602,17 +2651,22 @@ function engineLine(line, fake){
   line=String(line||"").trim(); if(!line) return;
   Engine.addLog((fake?"← (test) ":"← ")+line); lastAct=Date.now(); beats=0;
   const i=line.indexOf(":"), k=(i<0?line:line.slice(0,i)).toUpperCase(), v=i<0?"":line.slice(i+1).trim();
-  if(k==="YEAR"){ const y=parseInt(v,10); if(isNaN(y)) return; Engine.dial=y;
+  if(k==="YEAR"){ const raw=parseInt(v,10); if(isNaN(raw)) return; Engine.rawDial=raw; const y=mapYear(raw); Engine.dial=y; updateCalUI();
+    if(traveling && Date.now()-travelStartedAt>10000) traveling=false;   // never let a stuck jump freeze the dial
     if(y<MIN_YEAR||y>MAX_YEAR) $("#age").textContent=`⚠️ ${String(y).padStart(4,"0")} is outside the time machine (${MIN_YEAR}–${MAX_YEAR})`;
     else if(!traveling){ if(document.body.classList.contains("arrived") && !$("#viewer").classList.contains("on") && !anyModalOpen()){ const bb=$("#backBtn"); if(bb){ stopAll(); bb.click(); } } state.year=y; renderConsole(); beep(); }
     updateEngineBadge(); }
   else if(k==="CHARGE"){ const c=Math.max(0,Math.min(100,parseInt(v,10)||0)), was=Engine.charge; Engine.charge=c;
     if(c>was){ ratchet(); if(Math.floor(c/10)>Math.floor(was/10)) buzz(BUZZ.tick); }
     coachCharge(c,was);
+    if(c>=100 && was<100 && !Engine.ready && isReady()){ steamWhistle(); coachReady(); }
     updateEngineBadge(); }
-  else if(k==="READY"){ const r=v==="1"; if(r && !Engine.ready){ steamWhistle(); coachReady(); } Engine.ready=r; updateEngineBadge(); }
-  else if(k==="LAUNCH"){ engineLaunch(parseInt(v,10)); }
-  else if(k==="FIZZLE"){ fizzle(); }
+  else if(k==="READY"){ const r=v==="1", was=isReady(); Engine.ready=r; if(isReady() && !was){ steamWhistle(); coachReady(); } updateEngineBadge(); }
+  else if(k==="LAUNCH"){ const raw=parseInt(v,10); if(!isNaN(raw)) Engine.rawDial=raw; engineLaunch(mapYear(raw)); }
+  else if(k==="FIZZLE"){
+    // calibrated: the toy refuses years outside 1900-3000 by ITS count; if it's fully charged and the real year is fine, launch anyway
+    if(calActive() && Engine.charge>=99 && Engine.rawDial!=null && !validToy(Engine.rawDial) && validApp(Engine.dial)) engineLaunch(Engine.dial);
+    else fizzle(); }
   else if(k==="ABORT"){ if(traveling){ buzz(BUZZ.fail); warpAbort=true; } else toyHome(); }
   else if(k==="VENT"){ steamHiss(); toyNext(); }
   else if(k==="MODE"){ const m=parseInt(v,10); if(![0,1,2].includes(m)) return; const was=Engine.mode; Engine.mode=m;
@@ -2621,7 +2675,7 @@ function engineLine(line, fake){
     updateEngineBadge(); }
 }
 function engineLaunch(y){
-  if(traveling) return;
+  if(traveling && Date.now()-travelStartedAt<10000) return;
   if(anyModalOpen()){ failSound(); buzz(BUZZ.fail); toast("Close the grown-up screen first, then throw the switch again."); return; }
   if(isNaN(y) || y<MIN_YEAR || y>MAX_YEAR){ failSound(); buzz(BUZZ.fail); toast(`The drums show ${y}. Set a year from ${MIN_YEAR} to ${MAX_YEAR}.`); return; }
   if($("#lightbox").classList.contains("on")) $("#lightbox button").click();
@@ -2714,6 +2768,21 @@ function steamHiss(){
   n.connect(f).connect(g).connect(a.destination); n.start(t); n.stop(t+1.6);
 }
 $("#sEngineOn").onchange=e=>setEngineOn(e.target.checked);
+$("#calMatch").onclick=()=>{
+  const t=$("#calYear").value.trim();
+  if(!/^\d{4}$/.test(t)){ toast("Type the 4 numbers the drums show, like 1985"); return; }
+  if(Engine.rawDial==null){ Engine.send("STATUS"); toast("Turn any drum one click (or wait a second) so the toy reports its year, then tap Match again"); return; }
+  const raw=String(Engine.rawDial).padStart(4,"0").slice(-4);
+  for(let i=0;i<4;i++) drumCal.off[i]=((( +t[i] - drumCal.dir[i]*(+raw[i]) )%10)+10)%10;
+  saveCal(); applyCalToDial(); toast(`✔ Matched: the toy's ${raw} now shows as ${t}`);
+};
+$("#calReset").onclick=()=>{ drumCal={off:[0,0,0,0],dir:[1,1,1,1]}; saveCal(); applyCalToDial(); toast("Calibration cleared"); };
+document.querySelectorAll(".calRev").forEach(c=>c.onchange=()=>{
+  const i=+c.dataset.i, raw=Engine.rawDial==null?0:+String(Engine.rawDial).padStart(4,"0").slice(-4)[i];
+  const cur=(((drumCal.dir[i]*raw+drumCal.off[i])%10)+10)%10;      // keep the digit on screen the same
+  drumCal.dir[i]=c.checked?-1:1; drumCal.off[i]=(((cur-drumCal.dir[i]*raw)%10)+10)%10;
+  saveCal(); applyCalToDial();
+});
 
 /* ---- hidden test panel: long-press the title (unlock with the PIN first) ---- */
 (()=>{
@@ -2962,7 +3031,7 @@ function coachSay(t){ if(!state.sound || state.config.xCoach===false || travelin
 function coachCharge(c,was){
   if(c<=5){ coachHalf=false; coachStalled=false; }
   if(was<50 && c>=50 && c<100 && !coachHalf){ coachHalf=true; coachSay("Power at fifty percent. Keep cranking!"); }
-  if(c>was){ clearTimeout(coachStallT); if(c>15 && c<100 && !coachStalled) coachStallT=setTimeout(()=>{ if(!Engine.ready && Engine.charge>10 && Engine.charge<100){ coachStalled=true; coachSay("Don't stop now! Keep cranking!"); } },5000); }
+  if(c>was){ clearTimeout(coachStallT); if(c>15 && c<100 && !coachStalled) coachStallT=setTimeout(()=>{ if(!isReady() && Engine.charge>10 && Engine.charge<100){ coachStalled=true; coachSay("Don't stop now! Keep cranking!"); } },5000); }
 }
 function coachReady(){ clearTimeout(coachStallT); setTimeout(()=>coachSay("Full power! Throw the switch!"),1000); }
 
@@ -3068,6 +3137,7 @@ renderAll();
   }catch(e){ $("#status").textContent="⚠ Couldn't open saved memories."; }
   try{ if(navigator.storage&&navigator.storage.persist) await navigator.storage.persist(); }catch(e){}
   renderAll(); applyLock(); updateBackupInfo(); setTimeout(autoBackupCheck,6000);
+  { const dc=await store.getKV("drumCal"); if(dc && Array.isArray(dc.off) && Array.isArray(dc.dir)) drumCal=dc; updateCalUI(); }
   if(IS_APP){ const eo=await store.getKV("engineOn"); $("#sEngineOn").checked=!!eo; if(eo) engineEnabled(true); }
   updateEngineBadge();
   if(IS_APP){ const ro=(await store.getKV("rotation"))||"auto"; $("#sRotate").value=ro; applyRotation(ro); }
